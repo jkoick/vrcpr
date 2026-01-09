@@ -1,0 +1,30 @@
+{
+  "items": [
+    { "key": "start_btn", "cs": "Začít", "sk": "Začať", "en": "Start", "de": "Starten" },
+    { "key": "title_start", "cs": "VR KPR", "sk": "VR KPR", "en": "VR CPR", "de": "VR HLW" },
+    { "key": "title_type", "cs": "Vyberte Typ", "sk": "Vyberte Typ", "en": "Select Type", "de": "Typ wählen" },
+    { "key": "title_room", "cs": "Vyberte Místnost", "sk": "Vyberte Miestnosť", "en": "Select Room", "de": "Raum wählen" },
+    { "key": "title_person", "cs": "Vyberte Osobu", "sk": "Vyberte Osobu", "en": "Select Person", "de": "Person wählen" },
+    { "key": "title_summary", "cs": "Souhrn", "sk": "Súhrn", "en": "Summary", "de": "Zusammenfassung" },
+    { "key": "btn_next", "cs": "Dále", "sk": "Ďalej", "en": "Next", "de": "Weiter" },
+    { "key": "btn_back", "cs": "Zpět", "sk": "Späť", "en": "Back", "de": "Zurück" },
+    { "key": "btn_reset", "cs": "Resetovat", "sk": "Resetovať", "en": "Reset", "de": "Zurücksetzen" },
+    { "key": "btn_continue", "cs": "Pokračovat", "sk": "Pokračovať", "en": "Continue", "de": "Weiter" },
+    { "key": "opt_kpr", "cs": "KPR", "sk": "KPR", "en": "CPR", "de": "HLW" },
+    { "key": "opt_aed", "cs": "AED", "sk": "AED", "en": "AED", "de": "AED" },
+    { "key": "opt_room1", "cs": "Místnost 1", "sk": "Miestnosť 1", "en": "Room 1", "de": "Raum 1" },
+    { "key": "opt_room2", "cs": "Místnost 2", "sk": "Miestnosť 2", "en": "Room 2", "de": "Raum 2" },
+    { "key": "opt_room3", "cs": "Místnost 3", "sk": "Miestnosť 3", "en": "Room 3", "de": "Raum 3" },
+    { "key": "opt_man", "cs": "Muž", "sk": "Muž", "en": "Man", "de": "Mann" },
+    { "key": "opt_woman", "cs": "Žena", "sk": "Žena", "en": "Woman", "de": "Frau" },
+    { "key": "opt_child", "cs": "Dítě", "sk": "Dieťa", "en": "Child", "de": "Kind" },
+    { "key": "label_type", "cs": "Typ", "sk": "Typ", "en": "Type", "de": "Typ" },
+    { "key": "label_room", "cs": "Místnost", "sk": "Miestnosť", "en": "Room", "de": "Raum" },
+    { "key": "label_person", "cs": "Osoba", "sk": "Osoba", "en": "Person", "de": "Person" },
+    { "key": "completed_msg", "cs": "Dokončeno", "sk": "Dokončené", "en": "Completed", "de": "Abgeschlossen" },
+    { "key": "lang_cs", "cs": "Čeština", "sk": "Čeština", "en": "Czech", "de": "Tschechisch" },
+    { "key": "lang_sk", "cs": "Slovenština", "sk": "Slovenčina", "en": "Slovak", "de": "Slowakisch" },
+    { "key": "lang_en", "cs": "Angličtina", "sk": "Angličtina", "en": "English", "de": "Englisch" },
+    { "key": "lang_de", "cs": "Němčina", "sk": "Nemčina", "en": "German", "de": "Deutsch" }
+  ]
+}
