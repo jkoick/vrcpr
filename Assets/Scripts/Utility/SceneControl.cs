@@ -55,7 +55,7 @@ public class SceneControl : MonoBehaviour
     private GameObject nextButton;
 
     // Workflow State
-    public enum MenuStep { Language, Mode, Start, Type, Room, Person, Completed }
+    public enum MenuStep { Language, Type, Person, Room, Mode, Completed }
     private MenuStep currentStep = MenuStep.Language;
     
     private string selectedMode = "start"; // Changed default? "vr" or "ar"
@@ -286,11 +286,14 @@ public class SceneControl : MonoBehaviour
     private void ResetWorkflow()
     {
         Debug.Log("SceneControl: Resetting workflow.");
-        // Should we go back to Language or Start? 
-        // Usually Language reset implies changing language?
-        // Let's go to Start (keep language).
-        currentStep = MenuStep.Start;
-        // selectedMode = "Tréning"; // default
+        // Go back to Language
+        currentStep = MenuStep.Language;
+        // Reset selections?
+        // selectedMode = "start"; 
+        // selectedType = "";
+        // selectedRoom = "";
+        // selectedPerson = "";
+        // Maybe we keep them or reset them? Usually reset wizard = clear choices.
         selectedType = "";
         selectedRoom = "";
         selectedPerson = "";
@@ -387,14 +390,31 @@ public class SceneControl : MonoBehaviour
         switch (step)
         {
             case MenuStep.Language:
-                title = "Language / Jazyk"; // Generic title?
-                // Hardcoded language options with their Names and Codes
-                // We use GetTrans helper to look up language names if we want, OR just hardcoded native names.
-                // translations.json has keys "lang_cs", etc.
+                title = "Language / Jazyk"; 
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_cs"), "cs"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_sk"), "sk"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_en"), "en"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_de"), "de"));
+                break;
+
+            case MenuStep.Type:
+                title = GetTrans("title_type");
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_kpr"), "kpr"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_aed"), "aed"));
+                break;
+
+            case MenuStep.Person:
+                title = GetTrans("title_person");
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_man"), "man"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_woman"), "woman"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_child"), "child"));
+                break;
+
+            case MenuStep.Room:
+                title = GetTrans("title_room");
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_room1"), "room1"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_room2"), "room2"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_room3"), "room3"));
                 break;
 
             case MenuStep.Mode:
@@ -403,38 +423,17 @@ public class SceneControl : MonoBehaviour
                 options.Add(new KeyValuePair<string, string>(GetTrans("mode_ar"), "ar"));
                 break;
 
-            case MenuStep.Start:
-                title = GetTrans("title_start");
-                options.Add(new KeyValuePair<string, string>(GetTrans("start_btn"), "start"));
-                break;
-            case MenuStep.Type:
-                title = GetTrans("title_type");
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_kpr"), "kpr"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_aed"), "aed"));
-                break;
-            case MenuStep.Room:
-                title = GetTrans("title_room");
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_room1"), "room1"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_room2"), "room2"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_room3"), "room3"));
-                break;
-            case MenuStep.Person:
-                title = GetTrans("title_person");
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_man"), "man"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_woman"), "woman"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_child"), "child"));
-                break;
             case MenuStep.Completed:
                 title = GetTrans("title_summary");
-                // Localized Summary
-                // Look up value translation using prefix "opt_"
                 string t_type = GetTrans("opt_" + selectedType);
                 string t_room = GetTrans("opt_" + selectedRoom);
                 string t_person = GetTrans("opt_" + selectedPerson);
+                string t_mode = GetTrans("mode_" + selectedMode); 
                 
                 options.Add(new KeyValuePair<string, string>($"{GetTrans("label_type")}: {t_type}", ""));
-                options.Add(new KeyValuePair<string, string>($"{GetTrans("label_room")}: {t_room}", ""));
                 options.Add(new KeyValuePair<string, string>($"{GetTrans("label_person")}: {t_person}", ""));
+                options.Add(new KeyValuePair<string, string>($"{GetTrans("label_room")}: {t_room}", ""));
+                options.Add(new KeyValuePair<string, string>($"{GetTrans("title_mode")}: {t_mode}", "")); // Reusing title_mode as label
                 break;
         }
 
@@ -529,40 +528,24 @@ public class SceneControl : MonoBehaviour
             }
         }
         
-        // If Mode Step, trigger XRModeManager
-        if (currentStep == MenuStep.Mode && XRModeManager.Instance != null)
+        // Immediate Actions based on Step
+        if (XRModeManager.Instance != null && currentStep == MenuStep.Mode)
         {
-            XRModeManager.Instance.SetMode(value);
+             XRModeManager.Instance.SetMode(value);
+        }
+        else if (ScenarioManager.Instance != null)
+        {
+            if (currentStep == MenuStep.Type) ScenarioManager.Instance.SetType(value);
+            else if (currentStep == MenuStep.Person) ScenarioManager.Instance.SetPerson(value);
+            else if (currentStep == MenuStep.Room) ScenarioManager.Instance.SetRoom(value);
         }
         
-        // If Language Step, maybe update UI immediately?
+        // Language Immediate Update
         if (currentStep == MenuStep.Language && LocalizationManager.Instance != null)
         {
             LocalizationManager.Instance.SetLanguage(value);
-            // Updating UI immediately might be jarring if it rebuilds everything?
-            // User clicks "English" -> "Title becomes Language" (in English). 
-            // It feels responsive.
-            // Let's call ShowStep(Language) again to refresh labels?
-            // If I call ShowStep, it clears buttons and rebuilds.
-            // This would reset the specific button highlight unless I persist it.
-            // If I don't refresh, title stays in old language until Next.
-            // Let's force refresh for Language step!
-            // BUT beware infinite loop or flicker.
-            
-            // Actually, keep it simple. Selection highlights. Clicking next commits/moves on.
-            // Wait, if I change language, the "Next" button text needs to update!
-            // So I MUST refresh UI if language changes.
-            // Refresing ShowStep(Language) works. I just need to re-highlight the selection.
-            
             ShowStep(MenuStep.Language);
-            
-            // RESTORE selection because ShowStep clears it!
             currentSelection = value; 
-
-            // Re-highlight the selection we just made
-            // We have currentSelection = value. 
-            // The loop above failed because ShowStep cleared buttons!
-            // So we need to re-loop.
             foreach (GameObject btn in activeButtons)
             {
                 if (btn.name == "Btn_" + value) 
@@ -600,34 +583,26 @@ public class SceneControl : MonoBehaviour
         switch (currentStep)
         {
             case MenuStep.Language:
-                // Language is already set via OnOptionSelected (if we did the immediate update logic)
-                // OR we set it here.
-                // Since I added immediate update logic above, it's set.
-                currentStep = MenuStep.Mode; // Go to Mode
-                ShowStep(currentStep);
-                break;
-            case MenuStep.Mode:
-                selectedMode = currentSelection;
-                currentStep = MenuStep.Start;
-                ShowStep(currentStep);
-                break;
-            case MenuStep.Start:
                 currentStep = MenuStep.Type;
                 ShowStep(currentStep);
                 break;
-            // ... (rest same, replace ShowStep calls)
             case MenuStep.Type:
-                selectedType = currentSelection; // Stores "kpr"
-                currentStep = MenuStep.Room;
-                ShowStep(currentStep);
-                break;
-            case MenuStep.Room:
-                selectedRoom = currentSelection; // Stores "room1"
+                selectedType = currentSelection;
                 currentStep = MenuStep.Person;
                 ShowStep(currentStep);
                 break;
             case MenuStep.Person:
-                selectedPerson = currentSelection; // Stores "man"
+                selectedPerson = currentSelection;
+                currentStep = MenuStep.Room;
+                ShowStep(currentStep);
+                break;
+            case MenuStep.Room:
+                selectedRoom = currentSelection;
+                currentStep = MenuStep.Mode;
+                ShowStep(currentStep);
+                break;
+            case MenuStep.Mode:
+                selectedMode = currentSelection;
                 currentStep = MenuStep.Completed;
                 ShowStep(currentStep);
                 break;
@@ -638,23 +613,19 @@ public class SceneControl : MonoBehaviour
     {
         switch (currentStep)
         {
-            case MenuStep.Mode:
+            case MenuStep.Type:
                 currentStep = MenuStep.Language;
                 ShowStep(currentStep);
                 break;
-            case MenuStep.Start:
-                currentStep = MenuStep.Mode; // Back to Mode
-                ShowStep(currentStep);
-                break;
-            case MenuStep.Type:
-                currentStep = MenuStep.Start;
-                ShowStep(currentStep);
-                break;
-            case MenuStep.Room:
+            case MenuStep.Person:
                 currentStep = MenuStep.Type;
                 ShowStep(currentStep);
                 break;
-            case MenuStep.Person:
+            case MenuStep.Room:
+                currentStep = MenuStep.Person;
+                ShowStep(currentStep);
+                break;
+            case MenuStep.Mode:
                 currentStep = MenuStep.Room;
                 ShowStep(currentStep);
                 break;
@@ -662,7 +633,6 @@ public class SceneControl : MonoBehaviour
                 ResetWorkflow();
                 break;
             case MenuStep.Language:
-                // Base of stack. do nothing or close?
                 break;
         }
     }

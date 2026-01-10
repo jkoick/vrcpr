@@ -66,8 +66,23 @@ public class ScenarioManager : MonoBehaviour
     public void SetScenario(string type, string room, string person)
     {
         Debug.Log($"ScenarioManager: Setting Scenario - Type: {type}, Room: {room}, Person: {person}");
+        SetType(type);
+        SetRoom(room);
+        SetPerson(person);
+    }
 
-        // 1. Handle Person
+    public void SetType(string type)
+    {
+        // Placeholder for Logic
+        // Maybe enable specific props for KPR vs AED?
+        // For now just log
+    }
+
+    public void SetPerson(string person)
+    {
+        if (string.IsNullOrEmpty(person)) return;
+
+        // Disable all first
         if (characterMale) characterMale.SetActive(false);
         if (characterFemale) characterFemale.SetActive(false);
         if (characterChild) characterChild.SetActive(false);
@@ -90,8 +105,13 @@ public class ScenarioManager : MonoBehaviour
                 Debug.LogWarning($"ScenarioManager: Unknown person type '{person}'");
                 break;
         }
+    }
 
-        // 2. Handle Room
+    public void SetRoom(string room)
+    {
+        if (string.IsNullOrEmpty(room)) return;
+
+        // Disable all first
         if (room1) room1.SetActive(false);
         if (room2) room2.SetActive(false);
         if (room3) room3.SetActive(false);
@@ -108,8 +128,6 @@ public class ScenarioManager : MonoBehaviour
                 if (room3) room3.SetActive(true);
                 break;
              default:
-                // room1 is default? or keep all off?
-                // Let's warn if unknown.
                 if (!string.IsNullOrEmpty(room)) Debug.LogWarning($"ScenarioManager: Unknown room '{room}'");
                 break;
         }
