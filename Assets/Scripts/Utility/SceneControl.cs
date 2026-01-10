@@ -12,7 +12,7 @@ using TMPro;
 public class SceneControl : MonoBehaviour
 {
     private static SceneControl _instance;
-    public static SceneControl instance
+    public static SceneControl Instance
     {
         get => _instance;
         private set
@@ -79,7 +79,7 @@ public class SceneControl : MonoBehaviour
 
     private void Awake()
     {
-        instance = this;
+        Instance = this;
         // Check if action is assigned
         if (sceneMenuButton != null && sceneMenuButton.action != null)
              sceneMenuButton.action.started += OnPrimaryPressed;
@@ -206,6 +206,15 @@ public class SceneControl : MonoBehaviour
 
         currTime= 0;
         menuOpen = false;
+        MenuToggle(menuOpen);
+    }
+
+    /// <summary>
+    /// Toggles the menu state.
+    /// </summary>
+    public void ToggleMenu()
+    {
+        menuOpen = !menuOpen;
         MenuToggle(menuOpen);
     }
 

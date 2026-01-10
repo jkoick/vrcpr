@@ -87,13 +87,13 @@ public class SceneButtonControl : MonoBehaviour
         }
 
         // Call the new method on SceneControl
-        if (SceneControl.instance != null)
+        if (SceneControl.Instance != null)
         {
-            SceneControl.instance.OnOptionSelected(buttonValue);
+            SceneControl.Instance.OnOptionSelected(buttonValue);
         }
         else
         {
-             Debug.LogError("SceneButtonControl: SceneControl.instance is null!");
+             Debug.LogError("SceneButtonControl: SceneControl.Instance is null!");
         }
     }
 

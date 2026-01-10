@@ -14532,6 +14532,7 @@ GameObject:
   - component: {fileID: 1224975047979934435}
   - component: {fileID: 1308604381893572476}
   - component: {fileID: 3474129767355016939}
+  - component: {fileID: 7566029819561701990}
   m_Layer: 2
   m_Name: XR Origin (PICO HandTracking XR Rig)
   m_TagString: Untagged
@@ -14539,6 +14540,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7566029819561701990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7566029819561701989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f693c69845734c4f8b56571920931d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_HandTrackingEvents: {fileID: 2556132669886040192}
+  m_GestureToDetect: {fileID: 11400000, guid: b1b759cfdab277e42805ae0212c3c9ad, type: 2}
+  m_MinimumHoldTime: 0.5
+  m_ToggleCooldown: 1
+  m_DetectionInterval: 0.1
 --- !u!4 &7572027008376280123
 Transform:
   m_ObjectHideFlags: 0
