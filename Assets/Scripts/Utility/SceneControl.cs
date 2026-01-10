@@ -55,10 +55,12 @@ public class SceneControl : MonoBehaviour
     private GameObject nextButton;
 
     // Workflow State
-    public enum MenuStep { Language, Start, Type, Room, Person, Completed }
+    public enum MenuStep { Language, Mode, Start, Type, Room, Person, Completed }
     private MenuStep currentStep = MenuStep.Language;
     
-    private string selectedMode = "Tréning"; // Default
+    private string selectedMode = "start"; // Changed default? "vr" or "ar"
+
+
     private string selectedType;
     private string selectedRoom;
     private string selectedPerson;
@@ -395,6 +397,12 @@ public class SceneControl : MonoBehaviour
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_de"), "de"));
                 break;
 
+            case MenuStep.Mode:
+                title = GetTrans("title_mode");
+                options.Add(new KeyValuePair<string, string>(GetTrans("mode_vr"), "vr"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("mode_ar"), "ar"));
+                break;
+
             case MenuStep.Start:
                 title = GetTrans("title_start");
                 options.Add(new KeyValuePair<string, string>(GetTrans("start_btn"), "start"));
@@ -521,6 +529,12 @@ public class SceneControl : MonoBehaviour
             }
         }
         
+        // If Mode Step, trigger XRModeManager
+        if (currentStep == MenuStep.Mode && XRModeManager.Instance != null)
+        {
+            XRModeManager.Instance.SetMode(value);
+        }
+        
         // If Language Step, maybe update UI immediately?
         if (currentStep == MenuStep.Language && LocalizationManager.Instance != null)
         {
@@ -589,6 +603,11 @@ public class SceneControl : MonoBehaviour
                 // Language is already set via OnOptionSelected (if we did the immediate update logic)
                 // OR we set it here.
                 // Since I added immediate update logic above, it's set.
+                currentStep = MenuStep.Mode; // Go to Mode
+                ShowStep(currentStep);
+                break;
+            case MenuStep.Mode:
+                selectedMode = currentSelection;
                 currentStep = MenuStep.Start;
                 ShowStep(currentStep);
                 break;
@@ -619,8 +638,12 @@ public class SceneControl : MonoBehaviour
     {
         switch (currentStep)
         {
+            case MenuStep.Mode:
+                currentStep = MenuStep.Language;
+                ShowStep(currentStep);
+                break;
             case MenuStep.Start:
-                currentStep = MenuStep.Language; // Back to Language
+                currentStep = MenuStep.Mode; // Back to Mode
                 ShowStep(currentStep);
                 break;
             case MenuStep.Type:

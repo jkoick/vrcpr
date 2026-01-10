@@ -25,6 +25,9 @@
     { "key": "lang_cs", "cs": "Čeština", "sk": "Čeština", "en": "Czech", "de": "Tschechisch" },
     { "key": "lang_sk", "cs": "Slovenština", "sk": "Slovenčina", "en": "Slovak", "de": "Slowakisch" },
     { "key": "lang_en", "cs": "Angličtina", "sk": "Angličtina", "en": "English", "de": "Englisch" },
-    { "key": "lang_de", "cs": "Němčina", "sk": "Nemčina", "en": "German", "de": "Deutsch" }
+    { "key": "lang_de", "cs": "Němčina", "sk": "Nemčina", "en": "German", "de": "Deutsch" },
+    { "key": "title_mode", "cs": "Vyberte Režim", "sk": "Vyberte Režim", "en": "Select Mode", "de": "Modus wählen" },
+    { "key": "mode_vr", "cs": "Virtuální Realita", "sk": "Virtuálna Realita", "en": "Virtual Reality", "de": "Virtuelle Realität" },
+    { "key": "mode_ar", "cs": "Smíšená Realita (AR)", "sk": "Zmiešaná Realita (AR)", "en": "Mixed Reality (AR)", "de": "Gemischte Realität" }
   ]
 }
