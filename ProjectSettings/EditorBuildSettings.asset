@@ -6,8 +6,14 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/AED_Demo.unity
+    guid: 8d4e0e3e10d9c4ae6b9c0d5ad7ca94e5
+  - enabled: 1
     path: Assets/Scenes/ControllerAndHeadsetTracking.unity
     guid: 1eae2a93ef23ffc4d97a495a7dda2f51
+  - enabled: 1
+    path: Assets/Scenes/HTInteractions.unity
+    guid: ddb05db0bc931b5429308d87428627cb
   - enabled: 1
     path: Assets/Scenes/Locomotion.unity
     guid: 06017832a94a77844998fb71f0f78f46
@@ -17,9 +23,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/HTCustomGestures.unity
     guid: b1269b59b01f4804fb2f946605ace812
-  - enabled: 1
-    path: Assets/Scenes/HTInteractions.unity
-    guid: ddb05db0bc931b5429308d87428627cb
   - enabled: 1
     path: Assets/Scenes/UnitySpatialKeyboard.unity
     guid: 1300f34c0d063684fa04064c83115db3
