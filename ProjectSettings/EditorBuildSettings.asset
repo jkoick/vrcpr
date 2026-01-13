@@ -6,9 +6,6 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/AED_Demo.unity
-    guid: 8d4e0e3e10d9c4ae6b9c0d5ad7ca94e5
-  - enabled: 1
     path: Assets/Scenes/ControllerAndHeadsetTracking.unity
     guid: 1eae2a93ef23ffc4d97a495a7dda2f51
   - enabled: 1
