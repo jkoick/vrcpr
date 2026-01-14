@@ -44,18 +44,37 @@ public class CPRScenarioManager : MonoBehaviour
         }
     }
 
+    [Header("Scenario Settings")]
+    public string scenarioType = "kpr"; // "kpr" (CPR) or "aed"
+
     private void Start()
     {
-        // Auto-start for testing if not triggered externally
-        StartScenario(); 
+        // Auto-start disabled, waits for Menu
+        // StartScenario(); 
+    }
+
+    public void SetScenarioType(string type)
+    {
+        scenarioType = type.ToLower();
+        Debug.Log($"CPRScenarioManager: Type set to {scenarioType}");
     }
 
     public void StartScenario()
     {
-        currentState = CPRState.ResponseCheck;
-        UpdateInstruction("Step 1: Check for response. Shake the victim's shoulders and shout.");
-        OnScenarioStart?.Invoke();
-        Debug.Log("CPR Scenario Started: Response Check");
+        if (scenarioType == "aed")
+        {
+            currentState = CPRState.AED;
+            UpdateInstruction("Step 1: AED Arrived. Apply pads to the chest.");
+            OnCompressionsComplete?.Invoke(); // Trigger any events linked to reaching this stage
+            Debug.Log($"CPR Scenario Started ({scenarioType}): Jumped to AED");
+        }
+        else
+        {
+            currentState = CPRState.ResponseCheck;
+            UpdateInstruction("Step 1: Check for response. Shake the victim's shoulders and shout.");
+            OnScenarioStart?.Invoke();
+            Debug.Log($"CPR Scenario Started ({scenarioType}): Response Check");
+        }
     }
 
     public void CompleteResponseCheck()
@@ -93,11 +112,41 @@ public class CPRScenarioManager : MonoBehaviour
     {
         if (currentState != CPRState.Compressions) return;
         
-        // Could cycle between breathes and compressions, but let's move to AED or Finish for now
-        currentState = CPRState.AED;
-        UpdateInstruction("Step 5: AED Arrived. Apply pads.");
-        OnCompressionsComplete?.Invoke();
-        Debug.Log("Compressions Complete -> AED");
+        if (scenarioType == "aed")
+        {
+            currentState = CPRState.AED;
+            UpdateInstruction("Step 5: AED Arrived. Apply pads to the chest.");
+            OnCompressionsComplete?.Invoke();
+            Debug.Log("Compressions Complete -> AED");
+        }
+        else
+        {
+            // If just CPR, maybe loop or finish? 
+            // For now let's finish or keep loops. 
+            // Let's just finish for this demo.
+            CompleteScenario();
+        }
+    }
+
+    private int padsPlaced = 0;
+
+    public void RegisterPadPlacement()
+    {
+        padsPlaced++;
+        Debug.Log($"Pads Placed: {padsPlaced}/2");
+        
+        if (padsPlaced >= 2)
+        {
+            UpdateInstruction("AED Pads Placed. Analyzing heart rhythm...");
+            // Simulate analysis delay
+            Invoke(nameof(OnAEDAnalysisComplete), 2.0f);
+        }
+    }
+
+    private void OnAEDAnalysisComplete()
+    {
+        UpdateInstruction("Shock advised. Stand clear!");
+        Invoke(nameof(CompleteScenario), 2.0f);
     }
 
     public void CompleteScenario()

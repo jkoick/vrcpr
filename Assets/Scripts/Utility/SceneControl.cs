@@ -662,6 +662,13 @@ public class SceneControl : MonoBehaviour
         {
             Debug.LogWarning("SceneControl: ScenarioManager instance not found!");
         }
+
+        // Trigger CPR Scenario if available
+        if (CPRScenarioManager.Instance != null)
+        {
+            CPRScenarioManager.Instance.SetScenarioType(selectedType);
+            CPRScenarioManager.Instance.StartScenario();
+        }
     }
 
     // Keep strict signature required by SceneButtonControl if we haven't changed it yet, 
