@@ -790,6 +790,76 @@ PrefabInstance:
       propertyPath: menuOffset.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3126525090931770034, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3126525090931770034, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3126525090931770034, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3126525090931770034, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3126525090931770034, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4549081162968735783, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4549081162968735783, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4549081162968735783, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4549081162968735783, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4549081162968735783, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6584361341033658563, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6584361341033658563, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6584361341033658563, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6584361341033658563, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6801954021171138422, guid: 00ed8212556c49e40abec371fe19496e,
         type: 3}
       propertyPath: m_Name
@@ -1514,6 +1584,52 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 828106403}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &861670136
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 861670138}
+  - component: {fileID: 861670137}
+  m_Layer: 0
+  m_Name: TrackingManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &861670137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 861670136}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1eebfd5208b5af489f824a6765b247f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  prefabArray:
+  - {fileID: 7535614394036501315, guid: 3b6d7b2bfde4b45e081917b281e2c081, type: 3}
+--- !u!4 &861670138
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 861670136}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.7727273, y: -0.7876536, z: 2.5489993}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!198 &861670139 stripped
 ParticleSystem:
   m_CorrespondingSourceObject: {fileID: 3152469075122894700, guid: fe7fcf44eedd467489de26ce92577bc3,
@@ -3122,7 +3238,6 @@ MonoBehaviour:
   startingText: Press the Button to let the Ducks loose!
   endText: All Ducks Stored!
   duckButton: {fileID: 328472502}
-  maxDucks: 3
   duckPos1: {fileID: 1172081723}
   duckPos2: {fileID: 2139915929}
   duckPos3: {fileID: 1238103968}
@@ -4003,3 +4118,4 @@ SceneRoots:
   - {fileID: 609199627}
   - {fileID: 122741306}
   - {fileID: 1266727742}
+  - {fileID: 861670138}
