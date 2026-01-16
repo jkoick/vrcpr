@@ -11,6 +11,9 @@ public class MarkerScanning : MonoBehaviour
     // Array of prefabs to instantiate for different markers
     public GameObject[] prefabArray;
 
+    [Tooltip("Check this if the marker is placed flat on the floor but designated for walls. Will rotate prefab 90 degrees.")]
+    public bool markerIsOnFloor = true;
+
     // Initialize the Enterprise Service and bind a callback for marker scanning on Start
     private void Start()
     {
@@ -41,23 +44,58 @@ public class MarkerScanning : MonoBehaviour
                 {
                     // If marker exists, update its position and rotation
                     GameObject cubeToUpdate = markerObjectList[markers[i].iMarkerId];
-                    cubeToUpdate.transform.position = new Vector3(
-                        (float)markers[i].posX, (float)markers[i].posY, (float)markers[i].posZ);
-                    cubeToUpdate.transform.rotation = new Quaternion(
-                        (float)markers[i].rotationX, (float)markers[i].rotationY,
-                        (float)markers[i].rotationZ, (float)markers[i].rotationW);
+                    // 1. Get Raw Data (Tracking Space)
+                    Vector3 localPos = new Vector3((float)markers[i].posX, (float)markers[i].posY, (float)markers[i].posZ);
+                    Quaternion localRot = new Quaternion((float)markers[i].rotationX, (float)markers[i].rotationY, (float)markers[i].rotationZ, (float)markers[i].rotationW);
+
+                    // 2. Convert to World Space
+                    // We need the XR Origin (Tracking Space Origin). Usually parent of Main Camera.
+                    Transform origin = Camera.main.transform.parent;
+                    if (origin == null) origin = Camera.main.transform; // Fallback if no parent (unlikely in XR)
+
+                    Vector3 worldPos = origin.TransformPoint(localPos);
+                    Quaternion worldRot = origin.rotation * localRot;
+
+                    // 3. Apply to Object
+                    cubeToUpdate.transform.position = worldPos;
+                    if (markerIsOnFloor)
+                    {
+                        // Rotate -90 degrees around X to stand upright relative to floor marker
+                        cubeToUpdate.transform.rotation = worldRot * Quaternion.Euler(-90, 0, 0);
+                    }
+                    else
+                    {
+                        cubeToUpdate.transform.rotation = worldRot;
+                    }
 
                     Debug.Log("Marker " + markers[i].iMarkerId + " identified, updating position");
                 }
                 else
                 {
                     // Otherwise, instantiate a new game object for the marker
-                    GameObject cube = Instantiate(prefab, null, true);
-                    cube.transform.position = new Vector3(
-                        (float)markers[i].posX, (float)markers[i].posY, (float)markers[i].posZ);
-                    cube.transform.rotation = new Quaternion(
-                        (float)markers[i].rotationX, (float)markers[i].rotationY,
-                        (float)markers[i].rotationZ, (float)markers[i].rotationW);
+                    GameObject cube = Instantiate(prefab, null, true); // Spawn in world (no parent)
+                    
+                    // 1. Get Raw Data (Tracking Space)
+                    Vector3 localPos = new Vector3((float)markers[i].posX, (float)markers[i].posY, (float)markers[i].posZ);
+                    Quaternion localRot = new Quaternion((float)markers[i].rotationX, (float)markers[i].rotationY, (float)markers[i].rotationZ, (float)markers[i].rotationW);
+
+                    // 2. Convert to World Space
+                    Transform origin = Camera.main.transform.parent;
+                    if (origin == null) origin = Camera.main.transform;
+
+                    Vector3 worldPos = origin.TransformPoint(localPos);
+                    Quaternion worldRot = origin.rotation * localRot;
+
+                    // 3. Apply to Object
+                    cube.transform.position = worldPos;
+                    if (markerIsOnFloor)
+                    {
+                         cube.transform.rotation = worldRot * Quaternion.Euler(-90, 0, 0);
+                    }
+                    else
+                    {
+                         cube.transform.rotation = worldRot;
+                    }
 
                     Debug.Log("New marker " + markers[i].iMarkerId + " identified, creating prefab");
                     markerObjectList.Add(markers[i].iMarkerId, cube); // Add new marker to the list

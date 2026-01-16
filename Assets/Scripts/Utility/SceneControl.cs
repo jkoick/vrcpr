@@ -48,6 +48,9 @@ public class SceneControl : MonoBehaviour
     [Tooltip("Prefab for the menu buttons. Please assign Assets/Prefabs/SceneButton.prefab")]
     private GameObject buttonPrefab;
     [SerializeField]
+    [Tooltip("Prefab for the Input Field. Please assign Assets/Samples/XR Interaction Toolkit/3.0.3/Spatial Keyboard/Prefabs/Input Field Global Keyboard.prefab")]
+    private GameObject inputFieldPrefab;
+    [SerializeField]
     [Tooltip("Back Button GameObject")]
     private GameObject backButton;
     [SerializeField]
@@ -55,15 +58,16 @@ public class SceneControl : MonoBehaviour
     private GameObject nextButton;
 
     // Workflow State
-    public enum MenuStep { Language, Type, Person, Room, Mode, Completed }
-    private MenuStep currentStep = MenuStep.Language;
+    public enum MenuStep { EnterID, Language, Type, Person, Room, Mode, Completed }
+    private MenuStep currentStep = MenuStep.EnterID;
     
-    private string selectedMode = "start"; // Changed default? "vr" or "ar"
+    private string selectedMode = "start"; // Changed default? "vr" or "ar" 
 
 
     private string selectedType;
     private string selectedRoom;
     private string selectedPerson;
+    private string itemID;
     
     // Current selection in the current step
     private string currentSelection;
@@ -76,6 +80,7 @@ public class SceneControl : MonoBehaviour
     private Transform buttonContainer;
     private GameObject buttonTemplate;
     private List<GameObject> activeButtons = new List<GameObject>();
+    private TMP_InputField currentInputField;
 
     private void Awake()
     {
@@ -296,7 +301,7 @@ public class SceneControl : MonoBehaviour
     {
         Debug.Log("SceneControl: Resetting workflow.");
         // Go back to Language
-        currentStep = MenuStep.Language;
+        currentStep = MenuStep.EnterID;
         // Reset selections?
         // selectedMode = "start"; 
         // selectedType = "";
@@ -306,6 +311,7 @@ public class SceneControl : MonoBehaviour
         selectedType = "";
         selectedRoom = "";
         selectedPerson = "";
+        itemID = "";
         ShowStep(currentStep);
     }
 
@@ -388,9 +394,15 @@ public class SceneControl : MonoBehaviour
                 if (btn != null) btn.interactable = false; // Disabled until selection
                 if (btnText != null) btnText.text = GetTrans("btn_next"); // Next
             }
+            
+            // Allow Next on EnterID even without explicit selection event (user types)
+            if (step == MenuStep.EnterID)
+            {
+                if (btn != null) btn.interactable = true;
+            }
         }
 
-        if (buttonContainer == null || buttonTemplate == null) return;
+        if (buttonContainer == null) return; // Allow buttonTemplate to be null if we are in EnterID mode and using inputFieldPrefab
 
         string title = "";
         // Pairs of (Display Text, ID)
@@ -398,6 +410,29 @@ public class SceneControl : MonoBehaviour
 
         switch (step)
         {
+            case MenuStep.EnterID:
+                title = "Enter ID / Zadajte ID";
+                if (inputFieldPrefab != null)
+                {
+                    GameObject field = Instantiate(inputFieldPrefab, buttonContainer);
+                    field.SetActive(true);
+                    field.transform.localPosition = Vector3.zero;
+                    field.transform.localRotation = Quaternion.identity;
+                    field.transform.localScale = Vector3.one;
+                    currentInputField = field.GetComponentInChildren<TMP_InputField>();
+                    
+                    activeButtons.Add(field); // Track it to clear it later
+                    SetLayerRecursively(field, uiLayerIndex);
+                    
+                    // Hook up keyboard display if needed or rely on prefab's scripts
+                    // If the prefab has InputField and XRKeyboardDisplay, it should just work.
+                }
+                else
+                {
+                    Debug.LogError("SceneControl: inputFieldPrefab is not assigned!");
+                }
+                return; // START HERE, DO NOT CONTINUE TO OPTIONS LOOP
+                
             case MenuStep.Language:
                 title = "Language / Jazyk"; 
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_cs"), "cs"));
@@ -443,6 +478,8 @@ public class SceneControl : MonoBehaviour
                 options.Add(new KeyValuePair<string, string>($"{GetTrans("label_person")}: {t_person}", ""));
                 options.Add(new KeyValuePair<string, string>($"{GetTrans("label_room")}: {t_room}", ""));
                 options.Add(new KeyValuePair<string, string>($"{GetTrans("title_mode")}: {t_mode}", "")); // Reusing title_mode as label
+                if (!string.IsNullOrEmpty(itemID))
+                     options.Add(new KeyValuePair<string, string>($"ID: {itemID}", ""));
                 break;
         }
 
@@ -583,6 +620,19 @@ public class SceneControl : MonoBehaviour
             return;
         }
 
+        if (currentStep == MenuStep.EnterID)
+        {
+             // Validate?
+             if (currentInputField != null)
+             {
+                 itemID = currentInputField.text;
+                 // Proceed even if empty? assuming yes or add validation
+             }
+             currentStep = MenuStep.Language;
+             ShowStep(currentStep);
+             return;
+        }
+
         if (string.IsNullOrEmpty(currentSelection))
         {
             Debug.LogWarning("SceneControl: Next pressed but no selection made.");
@@ -642,6 +692,10 @@ public class SceneControl : MonoBehaviour
                 ResetWorkflow();
                 break;
             case MenuStep.Language:
+                currentStep = MenuStep.EnterID;
+                ShowStep(currentStep);
+                break;
+            case MenuStep.EnterID:
                 break;
         }
     }
