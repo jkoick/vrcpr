@@ -137,6 +137,7 @@ GameObject:
   - component: {fileID: 26849077}
   - component: {fileID: 26849076}
   - component: {fileID: 26849075}
+  - component: {fileID: 26849078}
   m_Layer: 0
   m_Name: InstructionText
   m_TagString: Untagged
@@ -220,7 +221,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 6dbd527b8d6534d51af04e0da51768a8, type: 2}
   m_Color: {r: 0.23899364, g: 0.23899364, b: 0.23899364, a: 0.7411765}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -246,6 +247,26 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 26849073}
   m_CullTransparentMesh: 1
+--- !u!114 &26849078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 26849073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3bea80955cc04ecda60cc916097cb09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetCamera: {fileID: 8876302929366343196}
+  distanceFromCamera: 2.5
+  heightOffset: -0.3
+  positionSmoothSpeed: 5
+  rotationSmoothSpeed: 7
+  snapOnEnable: 1
+  onlyFollowOnLargeTurns: 0
+  angleTurnThreshold: 30
 --- !u!1 &130979750 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8782587406190506577, guid: 00ed8212556c49e40abec371fe19496e,
@@ -1604,6 +1625,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 1159690163177550165, guid: 0dfd690d3eab74ddebe5748cd417104a, type: 3}
+  markerIsOnFloor: 1
 --- !u!4 &1045097645
 Transform:
   m_ObjectHideFlags: 0
