@@ -81,6 +81,7 @@ public class SceneControl : MonoBehaviour
     private GameObject buttonTemplate;
     private List<GameObject> activeButtons = new List<GameObject>();
     private TMP_InputField currentInputField;
+    private Vector2 buttonSize = new Vector2(200, 50); // Default fallback
 
     private void Awake()
     {
@@ -265,6 +266,13 @@ public class SceneControl : MonoBehaviour
                 {
                      Debug.LogError("SceneControl: No button template found! Please assign 'buttonPrefab'.");
                 }
+                
+                // Capture size
+                if (buttonTemplate != null)
+                {
+                    var rt = buttonTemplate.GetComponent<RectTransform>();
+                    if (rt != null) buttonSize = rt.sizeDelta;
+                }
 
                 // 2. Clean Container (Remove ALL initial children, keep template safe if it's a child)
                 List<GameObject> childrenToDestroy = new List<GameObject>();
@@ -420,6 +428,15 @@ public class SceneControl : MonoBehaviour
                     field.transform.localRotation = Quaternion.identity;
                     field.transform.localScale = Vector3.one;
                     currentInputField = field.GetComponentInChildren<TMP_InputField>();
+                    
+                    // Adjust size to fit menu
+                    RectTransform rect = field.GetComponent<RectTransform>();
+                    if (rect != null)
+                    {
+                         rect.sizeDelta = new Vector2(buttonSize.x, buttonSize.y);
+                         // Optional: Slightly larger height for input field?
+                         // rect.sizeDelta = new Vector2(buttonSize.x, 50); 
+                    }
                     
                     activeButtons.Add(field); // Track it to clear it later
                     SetLayerRecursively(field, uiLayerIndex);
@@ -752,3 +769,4 @@ public class SceneControl : MonoBehaviour
 
     }
 }
+

@@ -267,6 +267,58 @@ MonoBehaviour:
   snapOnEnable: 1
   onlyFollowOnLargeTurns: 0
   angleTurnThreshold: 30
+--- !u!1 &102411586
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 102411588}
+  - component: {fileID: 102411587}
+  m_Layer: 0
+  m_Name: Global Keyboard Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &102411587
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 102411586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 015b50343a7cf174ebb7703245f6ba72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_KeyboardPrefab: {fileID: 7339749990365776448, guid: 1aaf2dceef22d1147bfc70d706ddd188,
+    type: 3}
+  m_PlayerRoot: {fileID: 6636309554481651828}
+  m_Keyboard: {fileID: 0}
+  m_KeyboardOffset: {x: 0, y: -0.35, z: 0.25}
+  m_CameraTransform: {fileID: 8876302929366343196}
+  m_RepositionOutOfViewKeyboardOnOpen: 1
+  m_FacingKeyboardThreshold: 0.15
+--- !u!4 &102411588
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 102411586}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0.906, y: 1, z: 2.89}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &130979750 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8782587406190506577, guid: 00ed8212556c49e40abec371fe19496e,
@@ -1575,6 +1627,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   prefabArray:
   - {fileID: 1797624768}
+  markerIsOnFloor: 1
 --- !u!4 &1045097645
 Transform:
   m_ObjectHideFlags: 0
@@ -14758,6 +14811,12 @@ PrefabInstance:
       propertyPath: screenFade
       value: 
       objectReference: {fileID: 6200350514115653371}
+    - target: {fileID: 2700882931755828433, guid: 00ed8212556c49e40abec371fe19496e,
+        type: 3}
+      propertyPath: inputFieldPrefab
+      value: 
+      objectReference: {fileID: 5185231984917197337, guid: 1ff0f8852dba09f44a33463b31d011bc,
+        type: 3}
     - target: {fileID: 3126525090931770034, guid: 00ed8212556c49e40abec371fe19496e,
         type: 3}
       propertyPath: m_AnchorMax.y
@@ -20638,3 +20697,4 @@ SceneRoots:
   - {fileID: 1045097645}
   - {fileID: 256767392}
   - {fileID: 1338382578}
+  - {fileID: 102411588}
