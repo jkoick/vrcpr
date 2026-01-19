@@ -7,7 +7,9 @@ public class CPRInteractable : MonoBehaviour
     {
         ShoulderShake,
         BreathingCheck,
-        CallForHelp
+        CallForHelp,
+        UnbuttonShirt,
+        HeadTilt
     }
 
     [Tooltip("Type of check this object performs")]
@@ -16,8 +18,10 @@ public class CPRInteractable : MonoBehaviour
     [Tooltip("Reference to the XR Grab or Simple Interactable component")]
     public UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable interactable;
 
-    [Header("Settings")]
+    [Header("Interaction Settings")]
     public float shakeDuration = 1.0f; // Seconds to hold/shake
+    public bool interactOnHover = true; // NEW: Allow touch to trigger interactions
+
     private Coroutine shakeCoroutine;
 
     private void OnEnable()
@@ -29,6 +33,10 @@ public class CPRInteractable : MonoBehaviour
         {
             interactable.selectEntered.AddListener(OnSelectEntered);
             interactable.selectExited.AddListener(OnSelectExited);
+            
+            // Add Hover Listeners
+            interactable.hoverEntered.AddListener(OnHoverEntered);
+            interactable.hoverExited.AddListener(OnHoverExited);
         }
     }
 
@@ -38,38 +46,83 @@ public class CPRInteractable : MonoBehaviour
         {
             interactable.selectEntered.RemoveListener(OnSelectEntered);
             interactable.selectExited.RemoveListener(OnSelectExited);
+            
+            interactable.hoverEntered.RemoveListener(OnHoverEntered);
+            interactable.hoverExited.RemoveListener(OnHoverExited);
         }
     }
 
+    // --- Hover Handlers (Triggered by Touch) ---
+    private void OnHoverEntered(HoverEnterEventArgs args)
+    {
+        if (!interactOnHover) return; // Ignore if option disabled
+        
+        // Reuse logic (pass null args or refactor logic to SharedInteraction)
+        ProcessInteraction("Hover");
+    }
+
+    private void OnHoverExited(HoverExitEventArgs args)
+    {
+        if (!interactOnHover) return;
+        
+        if (interactionType == InteractionType.ShoulderShake)
+        {
+             CancelShake();
+        }
+    }
+
+    // --- Select Handlers (Triggered by Grab) ---
     private void OnSelectEntered(SelectEnterEventArgs args)
+    {
+        ProcessInteraction("Select");
+    }
+
+    private void OnSelectExited(SelectExitEventArgs args)
+    {
+         if (interactionType == InteractionType.ShoulderShake)
+         {
+             CancelShake();
+         }
+    }
+
+    // --- Shared Logic ---
+    private void ProcessInteraction(string source)
     {
         // For Shake: require holding for some time
         if (interactionType == InteractionType.ShoulderShake)
         {
-            Debug.Log("Shoulder Grabbed... Hold to check response.");
+            Debug.Log($"Shoulder Interacted ({source})... Hold to check response.");
             if(shakeCoroutine != null) StopCoroutine(shakeCoroutine);
             shakeCoroutine = StartCoroutine(ShakeTimerRoutine());
         }
         else if (interactionType == InteractionType.CallForHelp)
         {
-            Debug.Log("Help Called!");
+            Debug.Log($"Help Called ({source})!");
             CPRScenarioManager.Instance.CompleteCallForHelp();
+        }
+        else if (interactionType == InteractionType.UnbuttonShirt)
+        {
+            Debug.Log($"Shirt Unbuttoned ({source})!");
+            CPRScenarioManager.Instance.CompleteUnbuttoning();
+        }
+        else if (interactionType == InteractionType.HeadTilt)
+        {
+            Debug.Log($"Head Tilted ({source})!");
+            CPRScenarioManager.Instance.CompleteHeadTilt();
         }
     }
 
-    private void OnSelectExited(SelectExitEventArgs args)
+    private void CancelShake()
     {
-        if (interactionType == InteractionType.ShoulderShake)
+        if (shakeCoroutine != null)
         {
-            if (shakeCoroutine != null)
-            {
-                StopCoroutine(shakeCoroutine);
-                shakeCoroutine = null;
-                Debug.Log("Shoulder Released too early.");
-            }
+            StopCoroutine(shakeCoroutine);
+            shakeCoroutine = null;
+            Debug.Log("Shoulder Released too early.");
         }
     }
-    
+
+
     private System.Collections.IEnumerator ShakeTimerRoutine()
     {
         yield return new WaitForSeconds(shakeDuration);
@@ -88,7 +141,7 @@ public class CPRInteractable : MonoBehaviour
         if (interactionType == InteractionType.BreathingCheck)
         {
             // Only check if we are in the correct scenario state
-            if (CPRScenarioManager.Instance && CPRScenarioManager.Instance.CurrentState == CPRScenarioManager.CPRState.BreathingCheck)
+            if (CPRScenarioManager.Instance && CPRScenarioManager.Instance.CurrentState == CPRScenarioManager.CPRState.Breathing_Check)
             {
                 CheckHeadsetProximity();
             }
@@ -125,7 +178,7 @@ public class CPRInteractable : MonoBehaviour
             // Reset if moved away? Or decay? Resetting is stricter/safer.
             if (currentBreathingTime > 0)
             {
-                CPRScenarioManager.Instance.UpdateInstruction("Step 3: Check breathing. Listen and feel for air, watch for chest movement.");
+                CPRScenarioManager.Instance.UpdateInstruction("Step 4: Check Breathing. Look, listen, and feel for 10 seconds.");
             }
             currentBreathingTime = 0f;
         }

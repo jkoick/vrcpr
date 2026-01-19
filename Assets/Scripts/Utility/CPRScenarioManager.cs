@@ -10,8 +10,13 @@ public class CPRScenarioManager : MonoBehaviour
     {
         None,
         ResponseCheck,
+        // Breathing Phase Steps:
+        Breathing_Unbutton,
+        Breathing_HeadTilt,
+        Breathing_Check,
+        // Call Phase:
         CallForHelp,
-        BreathingCheck,
+        // Action Phase:
         Compressions,
         AED
     }
@@ -25,10 +30,12 @@ public class CPRScenarioManager : MonoBehaviour
     public AudioSource audioSource;
 
     [Header("Events")]
-    public UnityEvent OnScenarioStart;
-    public UnityEvent OnResponseCheckComplete;
-    public UnityEvent OnCallForHelpComplete;
-    public UnityEvent OnBreathingCheckComplete;
+    public UnityEvent OnScenarioStart;           // Pose: Normal
+    public UnityEvent OnResponseCheckComplete;   // Pose: Unbuttoned (Start of Breathing Phase)
+    public UnityEvent OnShirtUnbuttoned;         // Pose: Head Tilted
+    public UnityEvent OnHeadTilted;              // Pose: Mouth Open / Listen
+    public UnityEvent OnBreathingCheckComplete;  // Pose: Head Tilted (End of Listen)
+    public UnityEvent OnCallForHelpComplete;     // Pose: Head Tilted (Ready for Compressions)
     public UnityEvent OnCompressionsComplete;
     public UnityEvent OnScenarioComplete;
 
@@ -47,10 +54,14 @@ public class CPRScenarioManager : MonoBehaviour
     [Header("Scenario Settings")]
     public string scenarioType = "kpr"; // "kpr" (CPR) or "aed"
 
+    [Header("Interactable Props")]
+    public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> shoulderProps; // NEW
+    public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> callForHelpProps;
+    public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> aedProps;
+
     private void Start()
     {
-        // Auto-start disabled, waits for Menu
-        // StartScenario(); 
+        UpdatePropInteractivity();
     }
 
     public void SetScenarioType(string type)
@@ -65,67 +76,147 @@ public class CPRScenarioManager : MonoBehaviour
         {
             currentState = CPRState.AED;
             UpdateInstruction("Step 1: AED Arrived. Apply pads to the chest.");
-            OnCompressionsComplete?.Invoke(); // Trigger any events linked to reaching this stage
+            UpdatePropInteractivity();
+            OnCompressionsComplete?.Invoke();
             Debug.Log($"CPR Scenario Started ({scenarioType}): Jumped to AED");
         }
         else
         {
             currentState = CPRState.ResponseCheck;
-            UpdateInstruction("Step 1: Check for response. Shake the victim's shoulders and shout.");
+            // Strict Sequence: Shout FIRST
+            hasShouted = false; // Reset flags
+            hasShaken = false;
+            
+            UpdateInstruction("Step 1: check for response. Shout at the victim!");
+            UpdatePropInteractivity(); // This will lock shoulders
             OnScenarioStart?.Invoke();
-            Debug.Log($"CPR Scenario Started ({scenarioType}): Response Check");
+            Debug.Log($"CPR Scenario Started ({scenarioType}): Response Check (Waiting for Shout)");
         }
     }
 
+    private void UpdatePropInteractivity()
+    {
+        void SetInteractables(System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> list, bool state)
+        {
+            if (list == null) return;
+            foreach (var item in list) if (item != null) item.enabled = state;
+        }
+
+        // Reset All
+        SetInteractables(shoulderProps, false);
+        SetInteractables(callForHelpProps, false);
+        SetInteractables(aedProps, false);
+
+        // Enable based on state
+        if (currentState == CPRState.CallForHelp)
+        {
+            SetInteractables(callForHelpProps, true);
+        }
+        else if (currentState == CPRState.AED)
+        {
+            SetInteractables(aedProps, true);
+        }
+        else if (currentState == CPRState.ResponseCheck)
+        {
+            // Only enable shoulders if we have shouted!
+            if (hasShouted) 
+            {
+                SetInteractables(shoulderProps, true);
+            }
+        }
+    }
+
+    // Step 1 -> Step 2 (Unbutton)
+    private bool hasShaken = false;
+    private bool hasShouted = false;
+
+    public void RegisterShout()
+    {
+        if (currentState != CPRState.ResponseCheck) return;
+        if (hasShouted) return; // Already Done
+        
+        hasShouted = true;
+        Debug.Log("Shout Detected! Unlocking Shoulders...");
+        
+        UpdateInstruction("No response? Shake the victim's shoulders!");
+        UpdatePropInteractivity(); // This unlocks the shoulders
+    }
+
+    // Called by Shake interaction (which is unlocked by RegisterShout)
     public void CompleteResponseCheck()
     {
         if (currentState != CPRState.ResponseCheck) return;
-
-        currentState = CPRState.CallForHelp;
-        UpdateInstruction("Step 2: Call for help! Point to someone or use your phone.");
-        OnResponseCheckComplete?.Invoke();
-        Debug.Log("Response Check Complete -> Call For Help");
+        
+        // Since shoulders are locked, we can assume if this is called, Shake is valid.
+        hasShaken = true;
+        Debug.Log("Shake Detected!");
+        
+        // Move to next step
+        currentState = CPRState.Breathing_Unbutton;
+        UpdateInstruction("Step 2: Unbutton the shirt to expose the chest.");
+        OnResponseCheckComplete?.Invoke(); 
+        UpdatePropInteractivity(); // Locks shoulders again
+        Debug.Log("Response Check Complete -> Breathing (Unbutton)");
     }
 
+    // Step 2 -> Step 3 (Tilt Head)
+    public void CompleteUnbuttoning()
+    {
+        if (currentState != CPRState.Breathing_Unbutton) return;
+
+        currentState = CPRState.Breathing_HeadTilt;
+        UpdateInstruction("Step 3: Open Airway. Tilt the head back.");
+        OnShirtUnbuttoned?.Invoke(); // Trigger Pose: Head Tilted (Unlocked+Tilted)
+        Debug.Log("Unbutton Complete -> Breathing (Head Tilt)");
+    }
+
+    // Step 3 -> Step 4 (Check Breathing)
+    public void CompleteHeadTilt()
+    {
+        if (currentState != CPRState.Breathing_HeadTilt) return;
+
+        currentState = CPRState.Breathing_Check;
+        UpdateInstruction("Step 4: Check Breathing. Look, listen, and feel for 10 seconds.");
+        OnHeadTilted?.Invoke(); // Trigger Pose: Open Mouth / Listen
+        Debug.Log("Head Tilt Complete -> Breathing (Check)");
+    }
+
+    // Step 4 -> Step 5 (Call Ambulance)
+    public void CompleteBreathingCheck()
+    {
+        if (currentState != CPRState.Breathing_Check) return;
+
+        currentState = CPRState.CallForHelp;
+        UpdateInstruction("Step 5: Call 112/Ambulance! State location and situation.");
+        OnBreathingCheckComplete?.Invoke(); // Trigger Pose: Head Tilted (Done Listening)
+        UpdatePropInteractivity();
+        Debug.Log("Breathing Check Complete -> Call For Help");
+    }
+
+    // Step 5 -> Step 6 (Compressions/AED)
+    // Step 5 -> Step 6 (AED)
     public void CompleteCallForHelp()
     {
         if (currentState != CPRState.CallForHelp) return;
 
-        currentState = CPRState.BreathingCheck;
-        // In reality: Check breathing for no more than 10 seconds
-        UpdateInstruction("Step 3: Check breathing. Listen and feel for air, watch for chest movement.");
-        OnCallForHelpComplete?.Invoke();
-        Debug.Log("Call For Help Complete -> Breathing Check");
+        // Unified Flow: Call -> AED -> CPR
+        currentState = CPRState.AED;
+        UpdateInstruction("Step 6: AED Arrived. Apply pads to the chest.");
+        
+        // Trigger generic event or specific AED event if you need one
+        // OnCallForHelpComplete?.Invoke(); // Keeping this if it triggers "Ready" pose
+        
+        UpdatePropInteractivity(); // Unlocks AED, Locks Phone
+        Debug.Log("Call For Help Complete -> AED");
     }
 
-    public void CompleteBreathingCheck()
-    {
-        if (currentState != CPRState.BreathingCheck) return;
-
-        currentState = CPRState.Compressions;
-        UpdateInstruction("Step 4: Start CPR. 30 chest compressions.");
-        OnBreathingCheckComplete?.Invoke();
-        Debug.Log("Breathing Check Complete -> Compressions");
-    }
-
+    // Step 7 (Compressions) - Not used yet but here for structure
     public void CompleteCompressions()
     {
         if (currentState != CPRState.Compressions) return;
         
-        if (scenarioType == "aed")
-        {
-            currentState = CPRState.AED;
-            UpdateInstruction("Step 5: AED Arrived. Apply pads to the chest.");
-            OnCompressionsComplete?.Invoke();
-            Debug.Log("Compressions Complete -> AED");
-        }
-        else
-        {
-            // If just CPR, maybe loop or finish? 
-            // For now let's finish or keep loops. 
-            // Let's just finish for this demo.
-            CompleteScenario();
-        }
+        // Scenario End or Loop
+        CompleteScenario();
     }
 
     private int padsPlaced = 0;
@@ -145,8 +236,18 @@ public class CPRScenarioManager : MonoBehaviour
 
     private void OnAEDAnalysisComplete()
     {
-        UpdateInstruction("Shock advised. Stand clear!");
-        Invoke(nameof(CompleteScenario), 2.0f);
+        UpdateInstruction("Shock advised. Stand clear! Delivering Shock...");
+        Invoke(nameof(StartCompressions), 3.0f);
+    }
+
+    private void StartCompressions()
+    {
+        currentState = CPRState.Compressions;
+        UpdateInstruction("Step 7: Shock Delivered. Start CPR! 30 Chest Compressions.");
+        
+        // Optional event if needed: OnAEDComplete?.Invoke(); 
+        UpdatePropInteractivity(); // Locks AED
+        Debug.Log("AED Complete -> Compressions");
     }
 
     public void CompleteScenario()
