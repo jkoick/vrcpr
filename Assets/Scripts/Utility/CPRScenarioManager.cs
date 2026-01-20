@@ -73,25 +73,67 @@ public class CPRScenarioManager : MonoBehaviour
 
     public void StartScenario()
     {
+        // BOTH modes now start from the beginning
+        currentState = CPRState.ResponseCheck;
+        
+        // Strict Sequence: Shout FIRST
+        hasShouted = false; 
+        hasShaken = false;
+        aedOpened = false;
+
+        UpdateInstruction("Step 1: Check for response. Shout at the victim!");
+        UpdatePropInteractivity(); 
+        OnScenarioStart?.Invoke();
+        Debug.Log($"CPR Scenario Started ({scenarioType}): Response Check (Waiting for Shout)");
+
+        // Visibility Check
+        UpdateAEDVisibility(scenarioType == "aed");
+    }
+
+    private void UpdateAEDVisibility(bool visible)
+    {
+        if (aedCaseProps != null)
+        {
+            foreach (var prop in aedCaseProps)
+            {
+                if (prop != null) prop.gameObject.SetActive(visible);
+            }
+        }
+        // Pads are usually managed by the controller, but ensuring they are hidden doesn't hurt
+        if (aedPadProps != null)
+        {
+            foreach (var prop in aedPadProps)
+            {
+                if (prop != null) prop.gameObject.SetActive(visible);
+            }
+        }
+    }
+
+    // ...
+
+    // Step 5 -> Step 6 (Branching Point)
+    public void CompleteCallForHelp()
+    {
+        if (currentState != CPRState.CallForHelp) return;
+
+        // BRANCHING LOGIC
         if (scenarioType == "aed")
         {
+            // Flow: Call -> AED -> Compressions
             currentState = CPRState.AED;
-            UpdateInstruction("Step 1: AED Arrived. Apply pads to the chest.");
-            UpdatePropInteractivity();
-            OnCompressionsComplete?.Invoke();
-            Debug.Log($"CPR Scenario Started ({scenarioType}): Jumped to AED");
+            aedOpened = false; // Reset
+            UpdateInstruction("Step 6: AED Arrived. Open the case!");
+            UpdatePropInteractivity(); 
+            Debug.Log("Call For Help Complete -> AED Mode (Go to AED)");
         }
         else
         {
-            currentState = CPRState.ResponseCheck;
-            // Strict Sequence: Shout FIRST
-            hasShouted = false; // Reset flags
-            hasShaken = false;
-            
-            UpdateInstruction("Step 1: check for response. Shout at the victim!");
-            UpdatePropInteractivity(); // This will lock shoulders
-            OnScenarioStart?.Invoke();
-            Debug.Log($"CPR Scenario Started ({scenarioType}): Response Check (Waiting for Shout)");
+            // Flow: Call -> Compressions (Skip AED)
+            currentState = CPRState.Compressions;
+            UpdateInstruction("Step 6: Ambulance Called. Start CPR! 30 Chest Compressions.");
+            UpdatePropInteractivity();
+            // Trigger compressions event if needed
+            Debug.Log("Call For Help Complete -> CPR Mode (Skip AED)");
         }
     }
 
@@ -206,19 +248,7 @@ public class CPRScenarioManager : MonoBehaviour
     // Step 5 -> Step 6 (AED)
     private bool aedOpened = false; // Internal flag for AED sub-step
 
-    public void CompleteCallForHelp()
-    {
-        if (currentState != CPRState.CallForHelp) return;
 
-        // Unified Flow: Call -> AED -> CPR
-        currentState = CPRState.AED;
-        aedOpened = false; // Reset
-        
-        UpdateInstruction("Step 6: AED Arrived. Open the case!");
-        
-        UpdatePropInteractivity(); // Unlocks Case (via aedCaseProps)
-        Debug.Log("Call For Help Complete -> AED (Wait for Open)");
-    }
 
     public void RegisterAEDOpened()
     {
