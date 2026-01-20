@@ -9,7 +9,8 @@ public class CPRInteractable : MonoBehaviour
         BreathingCheck,
         CallForHelp,
         UnbuttonShirt,
-        HeadTilt
+        HeadTilt,
+        OpenAED
     }
 
     [Tooltip("Type of check this object performs")]
@@ -109,6 +110,15 @@ public class CPRInteractable : MonoBehaviour
         {
             Debug.Log($"Head Tilted ({source})!");
             CPRScenarioManager.Instance.CompleteHeadTilt();
+        }
+        else if (interactionType == InteractionType.OpenAED)
+        {
+            Debug.Log($"AED Opening ({source})!");
+            Debug.Log($"AED Opening ({source})!");
+            // Try to find local controller OR parent controller
+            AEDDeviceController controller = GetComponentInParent<AEDDeviceController>();
+            if (controller != null) controller.OpenCase();
+            else Debug.LogWarning("CPRInteractable: OpenAED type set but no AEDDeviceController found on this object!");
         }
     }
 

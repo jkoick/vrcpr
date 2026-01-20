@@ -55,9 +55,10 @@ public class CPRScenarioManager : MonoBehaviour
     public string scenarioType = "kpr"; // "kpr" (CPR) or "aed"
 
     [Header("Interactable Props")]
-    public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> shoulderProps; // NEW
+    public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> shoulderProps; 
     public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> callForHelpProps;
-    public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> aedProps;
+    public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> aedCaseProps; // NEW: The closed case
+    public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> aedPadProps;  // NEW: The pads
 
     private void Start()
     {
@@ -105,7 +106,8 @@ public class CPRScenarioManager : MonoBehaviour
         // Reset All
         SetInteractables(shoulderProps, false);
         SetInteractables(callForHelpProps, false);
-        SetInteractables(aedProps, false);
+        SetInteractables(aedCaseProps, false);
+        SetInteractables(aedPadProps, false);
 
         // Enable based on state
         if (currentState == CPRState.CallForHelp)
@@ -114,7 +116,14 @@ public class CPRScenarioManager : MonoBehaviour
         }
         else if (currentState == CPRState.AED)
         {
-            SetInteractables(aedProps, true);
+            if (!aedOpened) 
+            {
+                 SetInteractables(aedCaseProps, true); // Step 6a: Open Case
+            }
+            else 
+            {
+                 SetInteractables(aedPadProps, true); // Step 6b: Pads
+            }
         }
         else if (currentState == CPRState.ResponseCheck)
         {
@@ -195,22 +204,34 @@ public class CPRScenarioManager : MonoBehaviour
 
     // Step 5 -> Step 6 (Compressions/AED)
     // Step 5 -> Step 6 (AED)
+    private bool aedOpened = false; // Internal flag for AED sub-step
+
     public void CompleteCallForHelp()
     {
         if (currentState != CPRState.CallForHelp) return;
 
         // Unified Flow: Call -> AED -> CPR
         currentState = CPRState.AED;
-        UpdateInstruction("Step 6: AED Arrived. Apply pads to the chest.");
+        aedOpened = false; // Reset
         
-        // Trigger generic event or specific AED event if you need one
-        // OnCallForHelpComplete?.Invoke(); // Keeping this if it triggers "Ready" pose
+        UpdateInstruction("Step 6: AED Arrived. Open the case!");
         
-        UpdatePropInteractivity(); // Unlocks AED, Locks Phone
-        Debug.Log("Call For Help Complete -> AED");
+        UpdatePropInteractivity(); // Unlocks Case (via aedCaseProps)
+        Debug.Log("Call For Help Complete -> AED (Wait for Open)");
     }
 
-    // Step 7 (Compressions) - Not used yet but here for structure
+    public void RegisterAEDOpened()
+    {
+        if (currentState != CPRState.AED) return;
+        if (aedOpened) return; // Already done
+
+        aedOpened = true; 
+        UpdateInstruction("Step 6b: Case Opened. Take pads and apply to chest.");
+        UpdatePropInteractivity(); // Unlocks Pads (via aedPadProps)
+        Debug.Log("AED Case Opened -> Enable Pads");
+    }
+
+    // Step 7 (Compressions)
     public void CompleteCompressions()
     {
         if (currentState != CPRState.Compressions) return;
@@ -228,8 +249,8 @@ public class CPRScenarioManager : MonoBehaviour
         
         if (padsPlaced >= 2)
         {
+            // Lock pads? Or keep them (they disappear anyway via their own script)
             UpdateInstruction("AED Pads Placed. Analyzing heart rhythm...");
-            // Simulate analysis delay
             Invoke(nameof(OnAEDAnalysisComplete), 2.0f);
         }
     }
