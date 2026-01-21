@@ -60,6 +60,21 @@ public class CPRScenarioManager : MonoBehaviour
     public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> aedCaseProps; // NEW: The closed case
     public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> aedPadProps;  // NEW: The pads
 
+    // Dynamic Registration
+    public void RegisterVictim(VictimReferences refs)
+    {
+        Debug.Log("CPRScenarioManager: Registering new Victim References...");
+        this.shoulderProps = refs.shoulderProps;
+        this.callForHelpProps = refs.callForHelpProps;
+        this.aedCaseProps = refs.aedCaseProps;
+        this.aedPadProps = refs.aedPadProps;
+        
+        // Re-Apply Visibility Logic (Hide AED if mode is kpr)
+        UpdateAEDVisibility(scenarioType == "aed");
+        
+        UpdatePropInteractivity(); // Refresh state immediately
+    }
+
     private void Start()
     {
         UpdatePropInteractivity();
@@ -96,7 +111,22 @@ public class CPRScenarioManager : MonoBehaviour
         {
             foreach (var prop in aedCaseProps)
             {
-                if (prop != null) prop.gameObject.SetActive(visible);
+                if (prop != null) 
+                {
+                    prop.gameObject.SetActive(visible);
+                    
+                    // ALSO: Helper to disable/enable the entire AED Prop Parent
+                    // Use GetComponentsInParent(true) to ensure we find it even if it was disabled previously!
+                    var controllers = prop.GetComponentsInParent<AEDDeviceController>(true);
+                    if (controllers != null && controllers.Length > 0)
+                    {
+                        var controller = controllers[0];
+                        if (controller != null)
+                        {
+                            controller.gameObject.SetActive(visible);
+                        }
+                    }
+                }
             }
         }
         // Pads are usually managed by the controller, but ensuring they are hidden doesn't hurt

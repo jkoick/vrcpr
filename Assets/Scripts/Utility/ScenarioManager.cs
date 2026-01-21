@@ -17,22 +17,26 @@ public class ScenarioManager : MonoBehaviour
         }
     }
 
-    [Header("Characters")]
-    [Tooltip("The Male Character GameObject")]
-    public GameObject characterMale;
-    [Tooltip("The Female Character GameObject")]
-    public GameObject characterFemale;
-    // Child model not available yet, but placeholder if needed
-    [Tooltip("The Child Character GameObject (Optional/Placeholder)")]
-    public GameObject characterChild;
+    [Header("Victim Prefabs")]
+    [Tooltip("The Male Character Prefab")]
+    public GameObject manPrefab;
+    [Tooltip("The Female Character Prefab")]
+    public GameObject womanPrefab;
+    [Tooltip("The Child Character Prefab")]
+    public GameObject childPrefab;
 
-    [Header("Rooms")]
-    [Tooltip("Room 1 GameObject")]
-    public GameObject room1;
-    [Tooltip("Room 2 GameObject")]
-    public GameObject room2;
-    [Tooltip("Room 3 GameObject")]
-    public GameObject room3;
+    [Header("Room Prefabs")]
+    [Tooltip("Room 1 Prefab")]
+    public GameObject room1Prefab;
+    [Tooltip("Room 2 Prefab")]
+    public GameObject room2Prefab;
+    [Tooltip("Room 3 Prefab")]
+    public GameObject room3Prefab;
+    
+    // Stored Selections
+    public string selectedPerson { get; private set; }
+    public string selectedRoom { get; private set; }
+    public string selectedType { get; private set; }
 
     private void Awake()
     {
@@ -42,94 +46,68 @@ public class ScenarioManager : MonoBehaviour
             return;
         }
         _instance = this;
-        
-        // Ensure everything is hidden or in default state on start?
-        // Or wait for menu? 
-        // Typically we might want to hide optional chars initially.
-        ResetScenario();
     }
 
     public void ResetScenario()
     {
-        if (characterMale) characterMale.SetActive(false);
-        if (characterFemale) characterFemale.SetActive(false);
-        if (characterChild) characterChild.SetActive(false);
-
-        // Rooms might stay active or default? Let's assume we hide specific rooms if they are mutually exclusive.
-        // If rooms are additive or persistent, we might handle them differently.
-        // For now, let's assume they are mutually exclusive.
-        if (room1) room1.SetActive(false);
-        if (room2) room2.SetActive(false);
-        if (room3) room3.SetActive(false);
+        // No-Op for prefabs?
     }
 
     public void SetScenario(string type, string room, string person)
     {
         Debug.Log($"ScenarioManager: Setting Scenario - Type: {type}, Room: {room}, Person: {person}");
-        SetType(type);
-        SetRoom(room);
-        SetPerson(person);
+        selectedType = type;
+        selectedRoom = room;
+        selectedPerson = person;
     }
 
-    public void SetType(string type)
+    // Called by SceneControl
+    public void SetType(string type) { selectedType = type; }
+    public void SetPerson(string person) { selectedPerson = person; }
+    public void SetRoom(string room) { selectedRoom = room; }
+
+    // Used by MarkerScanning
+    public GameObject GetSelectedVictimPrefab()
     {
-        // Placeholder for Logic
-        // Maybe enable specific props for KPR vs AED?
-        // For now just log
-    }
-
-    public void SetPerson(string person)
-    {
-        if (string.IsNullOrEmpty(person)) return;
-
-        // Disable all first
-        if (characterMale) characterMale.SetActive(false);
-        if (characterFemale) characterFemale.SetActive(false);
-        if (characterChild) characterChild.SetActive(false);
-
-        switch (person)
+        switch (selectedPerson)
         {
-            case "man":
-                if (characterMale) characterMale.SetActive(true);
-                else Debug.LogWarning("ScenarioManager: Male Character not assigned.");
-                break;
-            case "woman":
-                if (characterFemale) characterFemale.SetActive(true);
-                else Debug.LogWarning("ScenarioManager: Female Character not assigned.");
-                break;
-            case "child":
-                if (characterChild) characterChild.SetActive(true);
-                else Debug.LogWarning("ScenarioManager: Child Character not assigned/available.");
-                break;
-            default:
-                Debug.LogWarning($"ScenarioManager: Unknown person type '{person}'");
-                break;
+            case "man": return manPrefab;
+            case "woman": return womanPrefab;
+            case "child": return childPrefab;
+            default: return manPrefab; // Default fallback
         }
     }
 
-    public void SetRoom(string room)
+    // Environment Instance Management
+    private GameObject currentEnvironmentInstance;
+
+    public void UpdateEnvironmentPosition(Vector3 position)
     {
-        if (string.IsNullOrEmpty(room)) return;
-
-        // Disable all first
-        if (room1) room1.SetActive(false);
-        if (room2) room2.SetActive(false);
-        if (room3) room3.SetActive(false);
-
-        switch (room)
+        // 1. Check if we have an instance
+        if (currentEnvironmentInstance != null)
         {
-            case "room1":
-                if (room1) room1.SetActive(true);
-                break;
-            case "room2":
-                if (room2) room2.SetActive(true);
-                break;
-            case "room3":
-                if (room3) room3.SetActive(true);
-                break;
-             default:
-                if (!string.IsNullOrEmpty(room)) Debug.LogWarning($"ScenarioManager: Unknown room '{room}'");
-                break;
+            currentEnvironmentInstance.transform.position = position;
+            currentEnvironmentInstance.transform.rotation = Quaternion.identity; // Fixed rotation
+        }
+        else
+        {
+            // 2. If not, try to spawn one based on selection
+            GameObject prefab = GetSelectedEnvironmentPrefab();
+            if (prefab != null)
+            {
+                currentEnvironmentInstance = Instantiate(prefab, position, Quaternion.identity);
+            }
+        }
+    }
+
+    public GameObject GetSelectedEnvironmentPrefab()
+    {
+        switch (selectedRoom)
+        {
+            case "room1": return room1Prefab;
+            case "room2": return room2Prefab;
+            case "room3": return room3Prefab;
+            default: return null; // No Room
         }
     }
 }

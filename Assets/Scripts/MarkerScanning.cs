@@ -55,6 +55,13 @@ public class MarkerScanning : MonoBehaviour
 
                     Vector3 worldPos = origin.TransformPoint(localPos);
                     Quaternion worldRot = origin.rotation * localRot;
+                    
+                    // --- NEW: Update Environment Position (Center Only) ---
+                    if (ScenarioManager.Instance != null)
+                    {
+                        ScenarioManager.Instance.UpdateEnvironmentPosition(worldPos);
+                    }
+                    // -----------------------------------------------------
 
                     // 3. Apply to Object
                     cubeToUpdate.transform.position = worldPos;
@@ -85,6 +92,13 @@ public class MarkerScanning : MonoBehaviour
 
                     Vector3 worldPos = origin.TransformPoint(localPos);
                     Quaternion worldRot = origin.rotation * localRot;
+
+                    // --- NEW: Update Environment Position (Center Only) ---
+                    if (ScenarioManager.Instance != null)
+                    {
+                        ScenarioManager.Instance.UpdateEnvironmentPosition(worldPos);
+                    }
+                    // -----------------------------------------------------
 
                     // 3. Apply to Object
                     cube.transform.position = worldPos;

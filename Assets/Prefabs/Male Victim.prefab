@@ -595,6 +595,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1424858695412716567}
   - component: {fileID: 8499670721778073726}
+  - component: {fileID: 1187158874856631882}
   m_Layer: 0
   m_Name: Male Victim
   m_TagString: Untagged
@@ -653,6 +654,28 @@ MonoBehaviour:
   poseShirtOpenHeadTilted: {fileID: 7383639143095739151}
   poseShirtOpenHeadTiltedOpenMouth: {fileID: 578238450991173463}
   poseShirtOpenOpenMouth: {fileID: 2133202563357317960}
+--- !u!114 &1187158874856631882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1159690163177550165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0532dc2a5a2442bd9da95007dee537b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shoulderProps:
+  - {fileID: 9123850096271381234}
+  - {fileID: 1788185474057242110}
+  callForHelpProps:
+  - {fileID: 403495573462006426}
+  aedCaseProps:
+  - {fileID: 1934549217369452480}
+  aedPadProps:
+  - {fileID: 2471790906902409668}
+  - {fileID: 3711594199282932247}
 --- !u!1 &2549556987195422315
 GameObject:
   m_ObjectHideFlags: 0
@@ -3525,7 +3548,7 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e489adff0bab24cd996f340c333c33c2,
         type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3684,7 +3707,7 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 821a3986ee7e049288cc13a84d8e49ae,
         type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
