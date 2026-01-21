@@ -1519,7 +1519,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 10, y: 10, z: 10}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -1794,9 +1794,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   manPrefab: {fileID: 1159690163177550165, guid: 1b7f613cde6954b4fa027e91d0e9b762,
     type: 3}
-  womanPrefab: {fileID: 0}
+  womanPrefab: {fileID: 1159690163177550165, guid: 187f8cdade2e24d46b2d7154975e8778,
+    type: 3}
   childPrefab: {fileID: 0}
-  room1Prefab: {fileID: 4621598974026836132, guid: 1473e8008095e44368edd2ff9ef169a8,
+  room1Prefab: {fileID: 2478950334969273920, guid: 5ac6086df114a4375928d1554a097dd7,
     type: 3}
   room2Prefab: {fileID: 0}
   room3Prefab: {fileID: 0}
