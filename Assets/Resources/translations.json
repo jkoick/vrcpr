@@ -12,9 +12,8 @@
     { "key": "btn_continue", "cs": "Pokračovat", "sk": "Pokračovať", "en": "Continue", "de": "Weiter" },
     { "key": "opt_kpr", "cs": "KPR", "sk": "KPR", "en": "CPR", "de": "HLW" },
     { "key": "opt_aed", "cs": "AED", "sk": "AED", "en": "AED", "de": "AED" },
-    { "key": "opt_room1", "cs": "Místnost 1", "sk": "Miestnosť 1", "en": "Room 1", "de": "Raum 1" },
-    { "key": "opt_room2", "cs": "Místnost 2", "sk": "Miestnosť 2", "en": "Room 2", "de": "Raum 2" },
-    { "key": "opt_room3", "cs": "Místnost 3", "sk": "Miestnosť 3", "en": "Room 3", "de": "Raum 3" },
+    { "key": "opt_hospital", "cs": "Nemocnice", "sk": "Nemocnica", "en": "Hospital", "de": "Krankenhaus" },
+    { "key": "opt_street", "cs": "Ulice", "sk": "Ulica", "en": "Street", "de": "Straße" },
     { "key": "opt_man", "cs": "Muž", "sk": "Muž", "en": "Man", "de": "Mann" },
     { "key": "opt_woman", "cs": "Žena", "sk": "Žena", "en": "Woman", "de": "Frau" },
     { "key": "opt_child", "cs": "Dítě", "sk": "Dieťa", "en": "Child", "de": "Kind" },
@@ -28,6 +27,20 @@
     { "key": "lang_de", "cs": "Němčina", "sk": "Nemčina", "en": "German", "de": "Deutsch" },
     { "key": "title_mode", "cs": "Vyberte Režim", "sk": "Vyberte Režim", "en": "Select Mode", "de": "Modus wählen" },
     { "key": "mode_vr", "cs": "Virtuální Realita", "sk": "Virtuálna Realita", "en": "Virtual Reality", "de": "Virtuelle Realität" },
-    { "key": "mode_ar", "cs": "Smíšená Realita (AR)", "sk": "Zmiešaná Realita (AR)", "en": "Mixed Reality (AR)", "de": "Gemischte Realität" }
+    { "key": "mode_ar", "cs": "Smíšená Realita (AR)", "sk": "Zmiešaná Realita (AR)", "en": "Mixed Reality (AR)", "de": "Gemischte Realität" },
+    { "key": "instr_step1_shout", "cs": "Krok 1: Zkontrolujte vědomí. Oslovte oběť!", "sk": "Krok 1: Skontrolujte vedomie. Oslovte obeť!", "en": "Step 1: Check for response. Shout at the victim!", "de": "Schritt 1: Reaktion prüfen. Rufen Sie das Opfer an!" },
+    { "key": "instr_step1_shake", "cs": "Žádná odpověď? Zatřeste rameny oběti!", "sk": "Žiadna odpoveď? Zatraste ramenami obete!", "en": "No response? Shake the victim's shoulders!", "de": "Keine Reaktion? Schütteln Sie die Schultern des Opfers!" },
+    { "key": "instr_step2_unbutton", "cs": "Krok 2: Rozepněte košili a odhalte hrudník.", "sk": "Krok 2: Rozopnite košeľu a odhaľte hrudník.", "en": "Step 2: Unbutton the shirt to expose the chest.", "de": "Schritt 2: Öffnen Sie das Hemd, um die Brust freizulegen." },
+    { "key": "instr_step3_tilt", "cs": "Krok 3: Uvolněte dýchací cesty. Zakloňte hlavu dozadu.", "sk": "Krok 3: Uvoľnite dýchacie cesty. Zakloňte hlavu dozadu.", "en": "Step 3: Open Airway. Tilt the head back.", "de": "Schritt 3: Atemwege öffnen. Neigen Sie den Kopf nach hinten." },
+    { "key": "instr_step4_check", "cs": "Krok 4: Zkontrolujte dýchání. Dívejte se, poslouchejte a cítěte 10 sekund.", "sk": "Krok 4: Skontrolujte dýchanie. Pozerajte sa, počúvajte a cíťte 10 sekúnd.", "en": "Step 4: Check Breathing. Look, listen, and feel for 10 seconds.", "de": "Schritt 4: Atmung prüfen. Schauen, hören und fühlen Sie für 10 Sekunden." },
+    { "key": "instr_step5_call", "cs": "Krok 5: Zavolejte 112/Záchranku! Uveďte místo a situaci.", "sk": "Krok 5: Zavolajte 112/Záchrannú službu! Uveďte miesto a situáciu.", "en": "Step 5: Call 112/Ambulance! State location and situation.", "de": "Schritt 5: Rufen Sie 112/Rettungswagen! Geben Sie Ort und Situation an." },
+    { "key": "instr_step6_aed_open", "cs": "Krok 6: AED dorazil. Otevřete pouzdro!", "sk": "Krok 6: AED dorazil. Otvorte puzdro!", "en": "Step 6: AED Arrived. Open the case!", "de": "Schritt 6: AED angekommen. Öffnen Sie das Gehäuse!" },
+    { "key": "instr_step6_cpr_start", "cs": "Krok 6: Záchranná služba zavolána. Zahajte KPR! 30 stlačení hrudníku.", "sk": "Krok 6: Záchranná služba zavolaná. Začnite s KPR! 30 stlačení hrudníka.", "en": "Step 6: Ambulance Called. Start CPR! 30 Chest Compressions.", "de": "Schritt 6: Rettungswagen gerufen. Beginnen Sie HLW! 30 Thoraxkompressionen." },
+    { "key": "instr_step6b_pads", "cs": "Krok 6b: Pouzdro otevřeno. Vezměte elektrody a přiložte na hrudník.", "sk": "Krok 6b: Puzdro otvorené. Vezmite elektródy a priložte na hrudník.", "en": "Step 6b: Case Opened. Take pads and apply to chest.", "de": "Schritt 6b: Gehäuse geöffnet. Nehmen Sie Elektroden und legen Sie sie auf die Brust." },
+    { "key": "instr_aed_analyzing", "cs": "AED elektrody přiloženy. Analyzuji srdeční rytmus...", "sk": "AED elektródy priložené. Analyzujem srdcový rytmus...", "en": "AED Pads Placed. Analyzing heart rhythm...", "de": "AED-Elektroden angebracht. Herzrhythmus wird analysiert..." },
+    { "key": "instr_aed_shock", "cs": "Šok doporučen. Odstupte! Podávám výboj...", "sk": "Šok odporúčaný. Odstúpte! Podávam výboj...", "en": "Shock advised. Stand clear! Delivering Shock...", "de": "Schock empfohlen. Zurücktreten! Schock wird abgegeben..." },
+    { "key": "instr_step7_cpr_after_shock", "cs": "Krok 7: Výboj podán. Zahajte KPR! 30 stlačení hrudníku.", "sk": "Krok 7: Výboj podaný. Začnite KPR! 30 stlačení hrudníka.", "en": "Step 7: Shock Delivered. Start CPR! 30 Chest Compressions.", "de": "Schritt 7: Schock abgegeben. Beginnen Sie HLW! 30 Thoraxkompressionen." },
+    { "key": "instr_complete", "cs": "Scénář dokončen. Výborná práce!", "sk": "Scenár dokončený. Výborná práca!", "en": "Scenario Complete. Well done!", "de": "Szenario abgeschlossen. Gut gemacht!" },
+    { "key": "instr_checking_breathing", "cs": "Kontroluji dýchání...", "sk": "Kontrolujem dýchanie...", "en": "Checking Breathing...", "de": "Atmung wird überprüft..." }
   ]
 }

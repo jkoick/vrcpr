@@ -27,7 +27,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 3
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 4baa5db83a4d9584cab7fbe7a5d65fb5, type: 2}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 2d796ced94d61438fbab81b194038162, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -1799,7 +1799,8 @@ MonoBehaviour:
   childPrefab: {fileID: 0}
   room1Prefab: {fileID: 2478950334969273920, guid: 5ac6086df114a4375928d1554a097dd7,
     type: 3}
-  room2Prefab: {fileID: 0}
+  room2Prefab: {fileID: 3710107436482789921, guid: 5ae41ebe9fb7640609471940682bb395,
+    type: 3}
   room3Prefab: {fileID: 0}
 --- !u!4 &1797624770
 Transform:
@@ -19114,7 +19115,7 @@ Camera:
   m_AllowMSAA: 1
   m_AllowDynamicResolution: 0
   m_ForceIntoRT: 0
-  m_OcclusionCulling: 1
+  m_OcclusionCulling: 0
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
 --- !u!4 &8954627897506061807

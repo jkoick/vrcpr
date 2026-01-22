@@ -96,7 +96,7 @@ public class CPRScenarioManager : MonoBehaviour
         hasShaken = false;
         aedOpened = false;
 
-        UpdateInstruction("Step 1: Check for response. Shout at the victim!");
+        UpdateInstruction(GetTrans("instr_step1_shout"));
         UpdatePropInteractivity(); 
         OnScenarioStart?.Invoke();
         Debug.Log($"CPR Scenario Started ({scenarioType}): Response Check (Waiting for Shout)");
@@ -152,7 +152,7 @@ public class CPRScenarioManager : MonoBehaviour
             // Flow: Call -> AED -> Compressions
             currentState = CPRState.AED;
             aedOpened = false; // Reset
-            UpdateInstruction("Step 6: AED Arrived. Open the case!");
+            UpdateInstruction(GetTrans("instr_step6_aed_open"));
             UpdatePropInteractivity(); 
             Debug.Log("Call For Help Complete -> AED Mode (Go to AED)");
         }
@@ -160,7 +160,7 @@ public class CPRScenarioManager : MonoBehaviour
         {
             // Flow: Call -> Compressions (Skip AED)
             currentState = CPRState.Compressions;
-            UpdateInstruction("Step 6: Ambulance Called. Start CPR! 30 Chest Compressions.");
+            UpdateInstruction(GetTrans("instr_step6_cpr_start"));
             UpdatePropInteractivity();
             // Trigger compressions event if needed
             Debug.Log("Call For Help Complete -> CPR Mode (Skip AED)");
@@ -219,7 +219,7 @@ public class CPRScenarioManager : MonoBehaviour
         hasShouted = true;
         Debug.Log("Shout Detected! Unlocking Shoulders...");
         
-        UpdateInstruction("No response? Shake the victim's shoulders!");
+        UpdateInstruction(GetTrans("instr_step1_shake"));
         UpdatePropInteractivity(); // This unlocks the shoulders
     }
 
@@ -234,7 +234,7 @@ public class CPRScenarioManager : MonoBehaviour
         
         // Move to next step
         currentState = CPRState.Breathing_Unbutton;
-        UpdateInstruction("Step 2: Unbutton the shirt to expose the chest.");
+        UpdateInstruction(GetTrans("instr_step2_unbutton"));
         OnResponseCheckComplete?.Invoke(); 
         UpdatePropInteractivity(); // Locks shoulders again
         Debug.Log("Response Check Complete -> Breathing (Unbutton)");
@@ -246,7 +246,7 @@ public class CPRScenarioManager : MonoBehaviour
         if (currentState != CPRState.Breathing_Unbutton) return;
 
         currentState = CPRState.Breathing_HeadTilt;
-        UpdateInstruction("Step 3: Open Airway. Tilt the head back.");
+        UpdateInstruction(GetTrans("instr_step3_tilt"));
         OnShirtUnbuttoned?.Invoke(); // Trigger Pose: Head Tilted (Unlocked+Tilted)
         Debug.Log("Unbutton Complete -> Breathing (Head Tilt)");
     }
@@ -257,7 +257,7 @@ public class CPRScenarioManager : MonoBehaviour
         if (currentState != CPRState.Breathing_HeadTilt) return;
 
         currentState = CPRState.Breathing_Check;
-        UpdateInstruction("Step 4: Check Breathing. Look, listen, and feel for 10 seconds.");
+        UpdateInstruction(GetTrans("instr_step4_check"));
         OnHeadTilted?.Invoke(); // Trigger Pose: Open Mouth / Listen
         Debug.Log("Head Tilt Complete -> Breathing (Check)");
     }
@@ -268,7 +268,7 @@ public class CPRScenarioManager : MonoBehaviour
         if (currentState != CPRState.Breathing_Check) return;
 
         currentState = CPRState.CallForHelp;
-        UpdateInstruction("Step 5: Call 112/Ambulance! State location and situation.");
+        UpdateInstruction(GetTrans("instr_step5_call"));
         OnBreathingCheckComplete?.Invoke(); // Trigger Pose: Head Tilted (Done Listening)
         UpdatePropInteractivity();
         Debug.Log("Breathing Check Complete -> Call For Help");
@@ -286,7 +286,7 @@ public class CPRScenarioManager : MonoBehaviour
         if (aedOpened) return; // Already done
 
         aedOpened = true; 
-        UpdateInstruction("Step 6b: Case Opened. Take pads and apply to chest.");
+        UpdateInstruction(GetTrans("instr_step6b_pads"));
         UpdatePropInteractivity(); // Unlocks Pads (via aedPadProps)
         Debug.Log("AED Case Opened -> Enable Pads");
     }
@@ -310,21 +310,21 @@ public class CPRScenarioManager : MonoBehaviour
         if (padsPlaced >= 2)
         {
             // Lock pads? Or keep them (they disappear anyway via their own script)
-            UpdateInstruction("AED Pads Placed. Analyzing heart rhythm...");
+            UpdateInstruction(GetTrans("instr_aed_analyzing"));
             Invoke(nameof(OnAEDAnalysisComplete), 2.0f);
         }
     }
 
     private void OnAEDAnalysisComplete()
     {
-        UpdateInstruction("Shock advised. Stand clear! Delivering Shock...");
+        UpdateInstruction(GetTrans("instr_aed_shock"));
         Invoke(nameof(StartCompressions), 3.0f);
     }
 
     private void StartCompressions()
     {
         currentState = CPRState.Compressions;
-        UpdateInstruction("Step 7: Shock Delivered. Start CPR! 30 Chest Compressions.");
+        UpdateInstruction(GetTrans("instr_step7_cpr_after_shock"));
         
         // Optional event if needed: OnAEDComplete?.Invoke(); 
         UpdatePropInteractivity(); // Locks AED
@@ -334,7 +334,7 @@ public class CPRScenarioManager : MonoBehaviour
     public void CompleteScenario()
     {
         currentState = CPRState.None;
-        UpdateInstruction("Scenario Complete. well done!");
+        UpdateInstruction(GetTrans("instr_complete"));
         OnScenarioComplete?.Invoke();
         Debug.Log("Scenario Complete");
     }
@@ -345,5 +345,12 @@ public class CPRScenarioManager : MonoBehaviour
         {
             instructionText.text = text;
         }
+    }
+
+    private string GetTrans(string key)
+    {
+        if (LocalizationManager.Instance != null)
+            return LocalizationManager.Instance.GetTranslation(key);
+        return key;
     }
 }

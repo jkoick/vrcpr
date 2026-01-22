@@ -3,6 +3,13 @@ using UnityEngine.XR.Interaction.Toolkit;
 
 public class CPRInteractable : MonoBehaviour
 {
+    private string GetTrans(string key)
+    {
+        if (LocalizationManager.Instance != null)
+            return LocalizationManager.Instance.GetTranslation(key);
+        return key;
+    }
+
     public enum InteractionType
     {
         ShoulderShake,
@@ -180,7 +187,8 @@ public class CPRInteractable : MonoBehaviour
             {
                 // Show countdown
                 float remaining = breathingCheckDuration - currentBreathingTime;
-                CPRScenarioManager.Instance.UpdateInstruction($"Checking Breathing... {remaining:F1}s");
+                string checkingText = GetTrans("instr_checking_breathing");
+                CPRScenarioManager.Instance.UpdateInstruction($"{checkingText} {remaining:F1}s");
             }
         }
         else
@@ -188,7 +196,7 @@ public class CPRInteractable : MonoBehaviour
             // Reset if moved away? Or decay? Resetting is stricter/safer.
             if (currentBreathingTime > 0)
             {
-                CPRScenarioManager.Instance.UpdateInstruction("Step 4: Check Breathing. Look, listen, and feel for 10 seconds.");
+                CPRScenarioManager.Instance.UpdateInstruction(GetTrans("instr_step4_check"));
             }
             currentBreathingTime = 0f;
         }

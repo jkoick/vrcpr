@@ -473,9 +473,8 @@ public class SceneControl : MonoBehaviour
 
             case MenuStep.Room:
                 title = GetTrans("title_room");
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_room1"), "room1"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_room2"), "room2"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_room3"), "room3"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_hospital"), "hospital"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_street"), "street"));
                 break;
 
             case MenuStep.Mode:
