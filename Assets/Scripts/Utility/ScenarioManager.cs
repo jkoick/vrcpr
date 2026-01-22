@@ -166,14 +166,37 @@ public class ScenarioManager : MonoBehaviour
         }
     }
 
+    public void ClearEnvironment()
+    {
+        if (currentEnvironmentInstance != null)
+        {
+            Destroy(currentEnvironmentInstance);
+            currentEnvironmentInstance = null;
+        }
+    }
+
+    private void SetLayerRecursively(GameObject obj, int newLayer)
+    {
+        if (obj == null) return;
+        obj.layer = newLayer;
+
+        foreach (Transform child in obj.transform)
+        {
+            if (child == null) continue;
+            SetLayerRecursively(child.gameObject, newLayer);
+        }
+    }
+
     public GameObject GetSelectedEnvironmentPrefab()
     {
         switch (selectedRoom)
         {
-            case "room1": return room1Prefab;
-            case "room2": return room2Prefab;
+            case "hospital": return room1Prefab;
+            case "street": return room2Prefab;
             case "room3": return room3Prefab;
-            default: return null; // No Room
+            default: 
+                Debug.LogWarning($"ScenarioManager: Unknown room type '{selectedRoom}'");
+                return null; 
         }
     }
 }

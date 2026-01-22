@@ -93,7 +93,7 @@ public class CPRScenarioManager : MonoBehaviour
         
         // Strict Sequence: Shout FIRST
         hasShouted = false; 
-        hasShaken = false;
+ 
         aedOpened = false;
 
         UpdateInstruction(GetTrans("instr_step1_shout"));
@@ -208,7 +208,7 @@ public class CPRScenarioManager : MonoBehaviour
     }
 
     // Step 1 -> Step 2 (Unbutton)
-    private bool hasShaken = false;
+    // private bool hasShaken = false; // Removed unused warning
     private bool hasShouted = false;
 
     public void RegisterShout()
@@ -229,7 +229,7 @@ public class CPRScenarioManager : MonoBehaviour
         if (currentState != CPRState.ResponseCheck) return;
         
         // Since shoulders are locked, we can assume if this is called, Shake is valid.
-        hasShaken = true;
+        // hasShaken = true;
         Debug.Log("Shake Detected!");
         
         // Move to next step

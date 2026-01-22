@@ -315,6 +315,11 @@ public class SceneControl : MonoBehaviour
             MarkerScanning.Instance.ClearMarkers();
         }
 
+        if (ScenarioManager.Instance != null)
+        {
+            ScenarioManager.Instance.ClearEnvironment();
+        }
+
         // Go back to Language
         currentStep = MenuStep.EnterID;
         // Reset selections?

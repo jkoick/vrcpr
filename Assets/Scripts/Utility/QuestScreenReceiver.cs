@@ -66,7 +66,7 @@ public class QuestScreenReceiver : MonoBehaviour
             
             _ = ReceiveLoop();
         }
-        catch (Exception e)
+        catch (Exception)
         {
             mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = Color.red; }, null); // Red = WS Failed
         }
@@ -91,7 +91,7 @@ public class QuestScreenReceiver : MonoBehaviour
                 }
             }
         }
-        catch (Exception e)
+        catch (Exception)
         {
         }
     }

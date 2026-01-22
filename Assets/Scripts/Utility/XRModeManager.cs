@@ -96,10 +96,19 @@ public class XRModeManager : MonoBehaviour
         mainCamera.clearFlags = CameraClearFlags.SolidColor;
         mainCamera.backgroundColor = new Color(0, 0, 0, 0); // Overlay on Passthrough
 
-        // 3. Culling Mask -> Use explicit AR Mask
-        mainCamera.cullingMask = arMask;
+        // 3. Culling Mask -> Use explicit AR Mask, BUT forcefully exclude "Environment" layer
+        int envLayer = LayerMask.NameToLayer("Environment");
+        if (envLayer != -1)
+        {
+            // Remove Environment layer from the mask
+            mainCamera.cullingMask = arMask & ~(1 << envLayer);
+        }
+        else
+        {
+            mainCamera.cullingMask = arMask;
+        }
         
-        Debug.Log("XRModeManager: AR Enabled. Mask applied.");
+        Debug.Log("XRModeManager: AR Enabled. Mask applied (Environment hidden).");
     }
 
     private void EnableVR()
@@ -111,7 +120,7 @@ public class XRModeManager : MonoBehaviour
              {
                  PXR_Boundary.EnableSeeThroughManual(false);
              }
-             catch (System.Exception e) { }
+             catch (System.Exception) { }
         }
 
         // 2. Camera Background -> Skybox
