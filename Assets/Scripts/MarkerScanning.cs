@@ -8,11 +8,24 @@ public class MarkerScanning : MonoBehaviour
     // Dictionary to keep track of instantiated marker objects by their IDs
     private Dictionary<int, GameObject> markerObjectList = new Dictionary<int, GameObject>();
 
-    // Array of prefabs to instantiate for different markers
-    public GameObject[] prefabArray;
+    // Prefab array removed - now uses ScenarioManager.GetVictimPrefabForMarker()
 
     [Tooltip("Check this if the marker is placed flat on the floor but designated for walls. Will rotate prefab 90 degrees.")]
     public bool markerIsOnFloor = true;
+
+    public static MarkerScanning Instance { get; private set; }
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+        }
+        else
+        {
+            Instance = this;
+        }
+    }
 
     // Initialize the Enterprise Service and bind a callback for marker scanning on Start
     private void Start()
@@ -22,6 +35,19 @@ public class MarkerScanning : MonoBehaviour
         {
             ScanMarkers(); // Begin scanning for markers once the service is bound
         });
+    }
+
+    public void ClearMarkers()
+    {
+        foreach (var marker in markerObjectList)
+        {
+            if (marker.Value != null)
+            {
+                Destroy(marker.Value);
+            }
+        }
+        markerObjectList.Clear();
+        Debug.Log("MarkerScanning: All markers cleared.");
     }
 
     // Scans for markers, updating or creating game objects based on the detected markers
@@ -37,6 +63,11 @@ public class MarkerScanning : MonoBehaviour
             for (int i = 0; i < markers.Count; i++)
             {
                 GameObject prefab = GetPrefabForMarker(markers[i].iMarkerId);
+                if (prefab == null)
+                {
+                    Debug.LogWarning($"Skipping marker {markers[i].iMarkerId} - no prefab assigned");
+                    continue;
+                }
                 Debug.Log("Marker " + markers[i] + " identified");
 
                 // Check if the marker already exists in the scene
@@ -121,9 +152,20 @@ public class MarkerScanning : MonoBehaviour
     // Returns the appropriate prefab based on the marker ID
     private GameObject GetPrefabForMarker(int markerId)
     {
-        // Calculate prefab index based on marker ID, assuming marker IDs correspond to indices
-        int prefabIndex = markerId % prefabArray.Length;
-        Debug.Log("Identified Marker: " + markerId + ", returning prefab: " + prefabIndex);
-        return prefabArray[prefabIndex]; // Return prefab based on marker ID
+        if (ScenarioManager.Instance == null)
+        {
+            Debug.LogError("MarkerScanning: ScenarioManager.Instance is null!");
+            return null;
+        }
+
+        GameObject prefab = ScenarioManager.Instance.GetVictimPrefabForMarker(markerId);
+
+        if (prefab == null)
+        {
+            Debug.LogWarning($"MarkerScanning: No prefab found for marker {markerId}");
+        }
+
+        Debug.Log($"Marker {markerId} identified, returning {(prefab != null ? prefab.name : "null")}");
+        return prefab;
     }
 }

@@ -308,6 +308,13 @@ public class SceneControl : MonoBehaviour
     private void ResetWorkflow()
     {
         Debug.Log("SceneControl: Resetting workflow.");
+        
+        // Clear spawned markers
+        if (MarkerScanning.Instance != null)
+        {
+            MarkerScanning.Instance.ClearMarkers();
+        }
+
         // Go back to Language
         currentStep = MenuStep.EnterID;
         // Reset selections?
@@ -468,7 +475,7 @@ public class SceneControl : MonoBehaviour
                 title = GetTrans("title_person");
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_man"), "man"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_woman"), "woman"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_child"), "child"));
+                // Child option removed - size is determined by marker ID
                 break;
 
             case MenuStep.Room:

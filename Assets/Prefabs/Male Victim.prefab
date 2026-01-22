@@ -654,6 +654,7 @@ MonoBehaviour:
   poseShirtOpenHeadTilted: {fileID: 7383639143095739151}
   poseShirtOpenHeadTiltedOpenMouth: {fileID: 578238450991173463}
   poseShirtOpenOpenMouth: {fileID: 2133202563357317960}
+  modelPrefix: Male
 --- !u!114 &1187158874856631882
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1361,7 +1362,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &6396116920894791381
 Transform:
   m_ObjectHideFlags: 0
@@ -3649,6 +3650,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1424858695412716567}
     m_Modifications:
+    - target: {fileID: -9145791374486303375, guid: 821a3986ee7e049288cc13a84d8e49ae,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 821a3986ee7e049288cc13a84d8e49ae,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -3705,6 +3711,11 @@ PrefabInstance:
       value: Male_lezi
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 821a3986ee7e049288cc13a84d8e49ae,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1395904977677504989, guid: 821a3986ee7e049288cc13a84d8e49ae,
         type: 3}
       propertyPath: m_IsActive
       value: 1
