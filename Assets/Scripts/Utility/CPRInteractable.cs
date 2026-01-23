@@ -64,6 +64,9 @@ public class CPRInteractable : MonoBehaviour
     private void OnHoverEntered(HoverEnterEventArgs args)
     {
         if (!interactOnHover) return; // Ignore if option disabled
+
+        // Ignore Ray Interactors (only allow Direct/Poke/Grab)
+        if (args.interactorObject is UnityEngine.XR.Interaction.Toolkit.Interactors.XRRayInteractor) return;
         
         // Reuse logic (pass null args or refactor logic to SharedInteraction)
         ProcessInteraction("Hover");
@@ -72,6 +75,9 @@ public class CPRInteractable : MonoBehaviour
     private void OnHoverExited(HoverExitEventArgs args)
     {
         if (!interactOnHover) return;
+        
+        // Ignore Ray Interactors
+        if (args.interactorObject is UnityEngine.XR.Interaction.Toolkit.Interactors.XRRayInteractor) return;
         
         if (interactionType == InteractionType.ShoulderShake)
         {
