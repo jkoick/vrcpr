@@ -27,17 +27,23 @@ public class CPRScenarioManager : MonoBehaviour
 
     [Header("UI / Feedback")]
     public TMPro.TextMeshProUGUI instructionText;
+    private string currentInstructionText; // Cache for late binding
     public AudioSource audioSource;
 
-    [Header("Events")]
-    public UnityEvent OnScenarioStart;           // Pose: Normal
-    public UnityEvent OnResponseCheckComplete;   // Pose: Unbuttoned (Start of Breathing Phase)
-    public UnityEvent OnShirtUnbuttoned;         // Pose: Head Tilted
-    public UnityEvent OnHeadTilted;              // Pose: Mouth Open / Listen
-    public UnityEvent OnBreathingCheckComplete;  // Pose: Head Tilted (End of Listen)
-    public UnityEvent OnCallForHelpComplete;     // Pose: Head Tilted (Ready for Compressions)
+    [Header("Active Victim")]
+    private VictimReferences activeVictim;
+
+    /* LEGACY EVENTS (Moved to VictimReferences) - Keeping for compilation but should be unused
+    public UnityEvent OnScenarioStart; 
+    public UnityEvent OnResponseCheckComplete;
+    public UnityEvent OnShirtUnbuttoned;
+    public UnityEvent OnHeadTilted;   
+    public UnityEvent OnBreathingCheckComplete;
+    public UnityEvent OnCallForHelpComplete;   
     public UnityEvent OnCompressionsComplete;
     public UnityEvent OnScenarioComplete;
+    */
+    // Replaced by: activeVictim.OnEvent...
 
     private void Awake()
     {
@@ -60,19 +66,125 @@ public class CPRScenarioManager : MonoBehaviour
     public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> aedCaseProps; // NEW: The closed case
     public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> aedPadProps;  // NEW: The pads
 
+    [Header("Compression Display")]
+    public UnityEngine.UI.RawImage compressionDisplay;
+    private QuestScreenReceiver compressionReceiver;
+
     // Dynamic Registration
     public void RegisterVictim(VictimReferences refs)
     {
         Debug.Log("CPRScenarioManager: Registering new Victim References...");
+        this.activeVictim = refs; // STORE REFERENCE
+        
         this.shoulderProps = refs.shoulderProps;
         this.callForHelpProps = refs.callForHelpProps;
         this.aedCaseProps = refs.aedCaseProps;
+        this.aedCaseProps = refs.aedCaseProps;
         this.aedPadProps = refs.aedPadProps;
+
+        // DEBUG: PARITY CHECK
+        string logMsg = $"[Victim Parity Check] Type: {scenarioType}\n";
+        logMsg += $" - InstructionText: {(refs.instructionText != null ? "FOUND" : "MISSING")}\n";
+        logMsg += $" - CompressionDisplay: {(refs.compressionDisplay != null ? "FOUND" : "MISSING")}\n";
+        logMsg += $" - AED Case Props: {(refs.aedCaseProps != null ? refs.aedCaseProps.Count : 0)}\n";
+        logMsg += $" - AED Pad Props: {(refs.aedPadProps != null ? refs.aedPadProps.Count : 0)}\n";
+        logMsg += $" - Shoulder Props: {(refs.shoulderProps != null ? refs.shoulderProps.Count : 0)}\n";
+        logMsg += $" - Call Props: {(refs.callForHelpProps != null ? refs.callForHelpProps.Count : 0)}";
+        Debug.Log(logMsg);
         
+        // Link Compression Display
+        // OLD: Taken from Victim. NEW: Static in scene.
+        // Only overwrite if the victim specifically HAS one (unlikely now) AND we don't have one?
+        // Or strictly ignore victim's UI refs? 
+        // User says "Taken instruction panel out... in scene". 
+        // We will assumes Inspector Assignments are primary.
+        
+        if (this.compressionDisplay == null && refs.compressionDisplay != null)
+        {
+             // Fallback for backward compatibility or if user didn't assign static one
+             this.compressionDisplay = refs.compressionDisplay;
+             Debug.Log("CPRScenarioManager: Linked Compression Display from Victim (Fallback).");
+        }
+
+        // Initialize Receiver if needed (from Static or Fallback)
+        if (this.compressionReceiver == null && this.compressionDisplay != null)
+        {
+            this.compressionReceiver = this.compressionDisplay.GetComponentInChildren<QuestScreenReceiver>(true);
+            if (this.compressionReceiver == null) this.compressionReceiver = this.compressionDisplay.GetComponentInParent<QuestScreenReceiver>(true);
+            
+            // Set IP if available
+            if (this.compressionReceiver != null && SceneControl.Instance != null)
+            {
+                this.compressionReceiver.SetServerUrl(SceneControl.Instance.ServerIP);
+            }
+        
+            // Ensure hidden initially
+            SetCompressionDisplayState(false);
+        }
+
+        // Link Instruction Text
+        if (this.instructionText == null && refs.instructionText != null)
+        {
+            this.instructionText = refs.instructionText;
+        }
+
+        // Always try to restore text (whether static or dynamic)
+        if (this.instructionText != null && !string.IsNullOrEmpty(currentInstructionText))
+        {
+             this.instructionText.text = currentInstructionText;
+        }
+        
+        // Force Visibility Update
+        SetCompressionDisplayState(false); 
+        
+        /* REMOVED: Old Logic overriding logic
+        if (refs.compressionDisplay != null) { ... }
+        if (refs.instructionText != null) { ... }
+        */
+
+        // Force Close AEDs to ensure clean state
+        if (aedCaseProps != null)
+        {
+            foreach (var prop in aedCaseProps)
+            {
+                 if (prop != null)
+                 {
+                     var controller = prop.GetComponentInParent<AEDDeviceController>();
+                     if (controller != null) controller.ForceClose();
+                 }
+            }
+        }
+
         // Re-Apply Visibility Logic (Hide AED if mode is kpr)
-        UpdateAEDVisibility(scenarioType == "aed");
+        bool showAed = (scenarioType == "aed");
+        Debug.Log($"CPRScenarioManager: RegisterVictim handling AED visibility. Type={scenarioType}, Show={showAed}");
+        UpdateAEDVisibility(showAed);
         
         UpdatePropInteractivity(); // Refresh state immediately
+    }
+
+    private void SetCompressionDisplayState(bool active)
+    {
+        // 1. Manage Display
+        if (compressionDisplay != null)
+        {
+            compressionDisplay.gameObject.SetActive(active);
+        }
+        
+        // 2. Manage Instructions
+        // Text should be HIDDEN only if:
+        // A) We are requesting Active display
+        // B) AND the display actually exists
+        // Otherwise, Text should be VISIBLE.
+        
+        bool shouldHideText = active && (compressionDisplay != null);
+        
+        if (instructionText != null)
+        {
+             // Fix: Disable the TEXT OBJECT, not the entire Canvas
+             // This ensures that if RawImage is on the same Canvas, it stays visible
+             instructionText.gameObject.SetActive(!shouldHideText);
+        }
     }
 
     private void Start()
@@ -83,13 +195,16 @@ public class CPRScenarioManager : MonoBehaviour
     public void SetScenarioType(string type)
     {
         scenarioType = type.ToLower();
-        Debug.Log($"CPRScenarioManager: Type set to {scenarioType}");
+        Debug.Log($"CPRScenarioManager: SetScenarioType called. Old={scenarioType}, New={type}");
+        scenarioType = type.ToLower();
     }
 
     public void StartScenario()
     {
+        Debug.Log($"CPRScenarioManager: StartScenario Called. Type={scenarioType}");
         // BOTH modes now start from the beginning
         currentState = CPRState.ResponseCheck;
+        SetCompressionDisplayState(false); // Reset UI
         
         // Strict Sequence: Shout FIRST
         hasShouted = false; 
@@ -98,7 +213,12 @@ public class CPRScenarioManager : MonoBehaviour
 
         UpdateInstruction(GetTrans("instr_step1_shout"));
         UpdatePropInteractivity(); 
-        OnScenarioStart?.Invoke();
+        UpdateInstruction(GetTrans("instr_step1_shout"));
+        UpdatePropInteractivity(); 
+        
+        // TRIGGER VICTIM EVENT
+        if(activeVictim != null) activeVictim.OnScenarioStart?.Invoke();
+        
         Debug.Log($"CPR Scenario Started ({scenarioType}): Response Check (Waiting for Shout)");
 
         // Visibility Check
@@ -154,6 +274,10 @@ public class CPRScenarioManager : MonoBehaviour
             aedOpened = false; // Reset
             UpdateInstruction(GetTrans("instr_step6_aed_open"));
             UpdatePropInteractivity(); 
+            
+            // TRIGGER VICTIM EVENT (Call Complete -> Move to AED)
+            if(activeVictim != null) activeVictim.OnCallForHelpComplete?.Invoke();
+            
             Debug.Log("Call For Help Complete -> AED Mode (Go to AED)");
         }
         else
@@ -163,6 +287,10 @@ public class CPRScenarioManager : MonoBehaviour
             UpdateInstruction(GetTrans("instr_step6_cpr_start"));
             UpdatePropInteractivity();
             // Trigger compressions event if needed
+            
+            // TRIGGER VICTIM EVENT (Call Complete -> Move to Compressions)
+            if(activeVictim != null) activeVictim.OnCallForHelpComplete?.Invoke();
+            
             Debug.Log("Call For Help Complete -> CPR Mode (Skip AED)");
         }
     }
@@ -235,7 +363,12 @@ public class CPRScenarioManager : MonoBehaviour
         // Move to next step
         currentState = CPRState.Breathing_Unbutton;
         UpdateInstruction(GetTrans("instr_step2_unbutton"));
-        OnResponseCheckComplete?.Invoke(); 
+        currentState = CPRState.Breathing_Unbutton;
+        UpdateInstruction(GetTrans("instr_step2_unbutton"));
+        
+        // TRIGGER VICTIM EVENT
+        if(activeVictim != null) activeVictim.OnResponseCheckComplete?.Invoke();
+        
         UpdatePropInteractivity(); // Locks shoulders again
         Debug.Log("Response Check Complete -> Breathing (Unbutton)");
     }
@@ -247,7 +380,12 @@ public class CPRScenarioManager : MonoBehaviour
 
         currentState = CPRState.Breathing_HeadTilt;
         UpdateInstruction(GetTrans("instr_step3_tilt"));
-        OnShirtUnbuttoned?.Invoke(); // Trigger Pose: Head Tilted (Unlocked+Tilted)
+        currentState = CPRState.Breathing_HeadTilt;
+        UpdateInstruction(GetTrans("instr_step3_tilt"));
+        
+        // TRIGGER VICTIM EVENT
+        if(activeVictim != null) activeVictim.OnShirtUnbuttoned?.Invoke();
+        
         Debug.Log("Unbutton Complete -> Breathing (Head Tilt)");
     }
 
@@ -258,7 +396,12 @@ public class CPRScenarioManager : MonoBehaviour
 
         currentState = CPRState.Breathing_Check;
         UpdateInstruction(GetTrans("instr_step4_check"));
-        OnHeadTilted?.Invoke(); // Trigger Pose: Open Mouth / Listen
+        currentState = CPRState.Breathing_Check;
+        UpdateInstruction(GetTrans("instr_step4_check"));
+        
+        // TRIGGER VICTIM EVENT
+        if(activeVictim != null) activeVictim.OnHeadTilted?.Invoke();
+        
         Debug.Log("Head Tilt Complete -> Breathing (Check)");
     }
 
@@ -269,7 +412,12 @@ public class CPRScenarioManager : MonoBehaviour
 
         currentState = CPRState.CallForHelp;
         UpdateInstruction(GetTrans("instr_step5_call"));
-        OnBreathingCheckComplete?.Invoke(); // Trigger Pose: Head Tilted (Done Listening)
+        currentState = CPRState.CallForHelp;
+        UpdateInstruction(GetTrans("instr_step5_call"));
+        
+        // TRIGGER VICTIM EVENT
+        if(activeVictim != null) activeVictim.OnBreathingCheckComplete?.Invoke();
+        
         UpdatePropInteractivity();
         Debug.Log("Breathing Check Complete -> Call For Help");
     }
@@ -295,6 +443,9 @@ public class CPRScenarioManager : MonoBehaviour
     public void CompleteCompressions()
     {
         if (currentState != CPRState.Compressions) return;
+        
+        // TRIGGER VICTIM EVENT
+        if(activeVictim != null) activeVictim.OnCompressionsComplete?.Invoke();
         
         // Scenario End or Loop
         CompleteScenario();
@@ -324,18 +475,31 @@ public class CPRScenarioManager : MonoBehaviour
     private void StartCompressions()
     {
         currentState = CPRState.Compressions;
-        UpdateInstruction(GetTrans("instr_step7_cpr_after_shock"));
+        // UpdateInstruction(GetTrans("instr_step7_cpr_after_shock")); // Replaced by Display
+        
+        SetCompressionDisplayState(true);
+        if (compressionReceiver != null)
+        {
+            compressionReceiver.Connect();
+        }
         
         // Optional event if needed: OnAEDComplete?.Invoke(); 
         UpdatePropInteractivity(); // Locks AED
-        Debug.Log("AED Complete -> Compressions");
+        Debug.Log("AED Complete -> Compressions (Display Active)");
     }
 
     public void CompleteScenario()
     {
         currentState = CPRState.None;
+        SetCompressionDisplayState(false); // Reset UI
         UpdateInstruction(GetTrans("instr_complete"));
-        OnScenarioComplete?.Invoke();
+        currentState = CPRState.None;
+        SetCompressionDisplayState(false); // Reset UI
+        UpdateInstruction(GetTrans("instr_complete"));
+        
+        // TRIGGER VICTIM EVENT
+        if(activeVictim != null) activeVictim.OnScenarioComplete?.Invoke();
+        
         Debug.Log("Scenario Complete");
     }
 
@@ -345,6 +509,7 @@ public class CPRScenarioManager : MonoBehaviour
         {
             instructionText.text = text;
         }
+        currentInstructionText = text; // Cache it
     }
 
     private string GetTrans(string key)

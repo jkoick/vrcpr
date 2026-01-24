@@ -8,11 +8,11 @@ public class CPRSetupTool : EditorWindow
     [MenuItem("Tools/Setup CPR Events")]
     public static void SetupEvents()
     {
-        // Find Manager
-        CPRScenarioManager manager = FindObjectOfType<CPRScenarioManager>();
-        if (manager == null)
+        // Find Victim (was Manager)
+        VictimReferences victim = FindObjectOfType<VictimReferences>();
+        if (victim == null)
         {
-            Debug.LogError("CPRSetupTool: Could not find CPRScenarioManager in the scene.");
+            Debug.LogError("CPRSetupTool: Could not find VictimReferences in the scene.");
             return;
         }
 
@@ -24,7 +24,7 @@ public class CPRSetupTool : EditorWindow
             return;
         }
 
-        Undo.RecordObject(manager, "Setup CPR Events");
+        Undo.RecordObject(victim, "Setup CPR Events");
 
         // Helper to bind events
         void Bind(UnityEvent evt, string methodName)
@@ -46,25 +46,25 @@ public class CPRSetupTool : EditorWindow
         // --- Wiring ---
         
         // OnScenarioStart -> SetPoseNormal
-        Bind(manager.OnScenarioStart, "SetPoseNormal");
+        Bind(victim.OnScenarioStart, "SetPoseNormal");
 
         // OnResponseCheckComplete -> SetPoseShirtOpen
-        Bind(manager.OnResponseCheckComplete, "SetPoseShirtOpen");
+        Bind(victim.OnResponseCheckComplete, "SetPoseShirtOpen");
 
         // OnShirtUnbuttoned -> SetPoseShirtOpenHeadTilted
-        Bind(manager.OnShirtUnbuttoned, "SetPoseShirtOpenHeadTilted");
+        Bind(victim.OnShirtUnbuttoned, "SetPoseShirtOpenHeadTilted");
 
         // OnHeadTilted -> SetPoseShirtOpenHeadTiltedOpenMouth
-        Bind(manager.OnHeadTilted, "SetPoseShirtOpenHeadTiltedOpenMouth");
+        Bind(victim.OnHeadTilted, "SetPoseShirtOpenHeadTiltedOpenMouth");
 
         // OnBreathingCheckComplete -> SetPoseShirtOpenHeadTilted
-        Bind(manager.OnBreathingCheckComplete, "SetPoseShirtOpenHeadTilted");
+        Bind(victim.OnBreathingCheckComplete, "SetPoseShirtOpenHeadTilted");
 
         // OnCallForHelpComplete -> SetPoseShirtOpenHeadTilted
-        Bind(manager.OnCallForHelpComplete, "SetPoseShirtOpenHeadTilted");
+        Bind(victim.OnCallForHelpComplete, "SetPoseShirtOpenHeadTilted");
 
-        Debug.Log($"CPRSetupTool: Successfully wired up CPRScenarioManager events to {controller.name}.");
-        EditorUtility.SetDirty(manager);
+        Debug.Log($"CPRSetupTool: Successfully wired up VictimReferences events to {controller.name}.");
+        EditorUtility.SetDirty(victim);
     }
 }
 #endif

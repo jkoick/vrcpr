@@ -95,12 +95,26 @@ public class ScenarioManager : MonoBehaviour
         selectedType = type;
         selectedRoom = room;
         selectedPerson = person;
+        
+        // Trigger Spawn now that we have the room info
+        SpawnEnvironmentAtStoredPosition();
     }
 
     // Called by SceneControl
     public void SetType(string type) { selectedType = type; }
-    public void SetPerson(string person) { selectedPerson = person; }
-    public void SetRoom(string room) { selectedRoom = room; }
+    public void SetPerson(string person) 
+    { 
+        selectedPerson = person; 
+        if (MarkerScanning.Instance != null)
+        {
+            MarkerScanning.Instance.RefreshMarkers();
+        }
+    }
+    public void SetRoom(string room) 
+    { 
+        selectedRoom = room; 
+        SpawnEnvironmentAtStoredPosition();
+    }
 
     // Used by MarkerScanning (legacy - for backward compatibility)
     public GameObject GetSelectedVictimPrefab()
@@ -146,9 +160,15 @@ public class ScenarioManager : MonoBehaviour
 
     // Environment Instance Management
     private GameObject currentEnvironmentInstance;
+    private Vector3 lastDetectedEnvironmentPosition;
+    private bool hasDetectedPosition = false;
 
     public void UpdateEnvironmentPosition(Vector3 position)
     {
+        // Store for later spawning if type not yet selected
+        lastDetectedEnvironmentPosition = position;
+        hasDetectedPosition = true;
+
         // 1. Check if we have an instance
         if (currentEnvironmentInstance != null)
         {
@@ -158,11 +178,31 @@ public class ScenarioManager : MonoBehaviour
         else
         {
             // 2. If not, try to spawn one based on selection
-            GameObject prefab = GetSelectedEnvironmentPrefab();
-            if (prefab != null)
+            // Only if we actually have a selection!
+            if (!string.IsNullOrEmpty(selectedRoom)) 
             {
-                currentEnvironmentInstance = Instantiate(prefab, position, Quaternion.identity);
+                SpawnEnvironmentAtStoredPosition();
             }
+        }
+    }
+
+    public void SpawnEnvironmentAtStoredPosition()
+    {
+        if (!hasDetectedPosition) return;
+
+        // Clean up previous if exists
+        ClearEnvironment();
+
+        GameObject prefab = GetSelectedEnvironmentPrefab();
+        if (prefab != null)
+        {
+            Debug.Log($"ScenarioManager: Spawning Environment {prefab.name} at {lastDetectedEnvironmentPosition}");
+            currentEnvironmentInstance = Instantiate(prefab, lastDetectedEnvironmentPosition, Quaternion.identity);
+        }
+        else
+        {
+             // This is fine if "street" or "hospital" maps to null or if selection is invalid
+             Debug.LogWarning($"ScenarioManager: No prefab found for room '{selectedRoom}'");
         }
     }
 

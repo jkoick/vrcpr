@@ -41,6 +41,8 @@
     { "key": "instr_aed_shock", "cs": "Šok doporučen. Odstupte! Podávám výboj...", "sk": "Šok odporúčaný. Odstúpte! Podávam výboj...", "en": "Shock advised. Stand clear! Delivering Shock...", "de": "Schock empfohlen. Zurücktreten! Schock wird abgegeben..." },
     { "key": "instr_step7_cpr_after_shock", "cs": "Krok 7: Výboj podán. Zahajte KPR! 30 stlačení hrudníku.", "sk": "Krok 7: Výboj podaný. Začnite KPR! 30 stlačení hrudníka.", "en": "Step 7: Shock Delivered. Start CPR! 30 Chest Compressions.", "de": "Schritt 7: Schock abgegeben. Beginnen Sie HLW! 30 Thoraxkompressionen." },
     { "key": "instr_complete", "cs": "Scénář dokončen. Výborná práce!", "sk": "Scenár dokončený. Výborná práca!", "en": "Scenario Complete. Well done!", "de": "Szenario abgeschlossen. Gut gemacht!" },
-    { "key": "instr_checking_breathing", "cs": "Kontroluji dýchání...", "sk": "Kontrolujem dýchanie...", "en": "Checking Breathing...", "de": "Atmung wird überprüft..." }
+    { "key": "instr_checking_breathing", "cs": "Kontroluji dýchání...", "sk": "Kontrolujem dýchanie...", "en": "Checking Breathing...", "de": "Atmung wird überprüft..." },
+    { "key": "title_enter_ip", "cs": "Zadajte IP servera", "sk": "Zadajte IP servera", "en": "Enter Server IP", "de": "Server-IP eingeben" },
+    { "key": "instr_scan_marker", "cs": "Naskenujte místnost", "sk": "Naskenujte miestnosť", "en": "Scan Room", "de": "Raum scannen" }
   ]
 }

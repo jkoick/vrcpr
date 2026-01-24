@@ -32,8 +32,18 @@ public class QuestScreenReceiver : MonoBehaviour
         if (targetDisplay != null) targetDisplay.color = Color.black; // Start with Black
         
         StartCoroutine(WebRTC.Update());
-        ConnectToSignalingServer();
+        ConnectToSignalingServer(); 
         Debug.LogWarning("QuestScreenReceiver: UNITY_WEBRTC symbol not defined. WebRTC logic is disabled.");
+    }
+
+    public void SetServerUrl(string url)
+    {
+        signalingServerUrl = url;
+    }
+
+    public void Connect()
+    {
+        ConnectToSignalingServer();
     }
 
     private async void ConnectToSignalingServer()

@@ -42,6 +42,12 @@ public class AEDDeviceController : MonoBehaviour
         }
     }
 
+    public void ForceClose()
+    {
+        isOpen = false;
+        SetVisuals(false);
+    }
+
     private void SetVisuals(bool open)
     {
         if (closedModel != null) closedModel.SetActive(!open);

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using System.Collections.Generic;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
@@ -9,6 +10,28 @@ public class VictimReferences : MonoBehaviour
     public List<XRBaseInteractable> callForHelpProps;
     public List<XRBaseInteractable> aedCaseProps; 
     public List<XRBaseInteractable> aedPadProps;
+
+    [Header("Animation / Pose Events")]
+    [Tooltip("Triggered when Scenario Starts (Reset Pose)")]
+    public UnityEvent OnScenarioStart;
+    [Tooltip("Triggered when Check is done (Unbutton Shirt Pose)")]
+    public UnityEvent OnResponseCheckComplete;
+    [Tooltip("Triggered when Unbuttoning is done (Head Tilt Pose)")]
+    public UnityEvent OnShirtUnbuttoned;
+    [Tooltip("Triggered when Head is Tilted (Listen Pose)")]
+    public UnityEvent OnHeadTilted;
+    [Tooltip("Triggered when Breathing Check is done (End Listen Pose)")]
+    public UnityEvent OnBreathingCheckComplete;
+    [Tooltip("Triggered when Call is done (Ready for Compressions)")]
+    public UnityEvent OnCallForHelpComplete;
+    public UnityEvent OnCompressionsComplete;
+    public UnityEvent OnScenarioComplete;
+
+    // UI References moved to Static CPRScenarioManager
+    [Tooltip("Legacy: Can be null if using static scene UI")]
+    public TMPro.TextMeshProUGUI instructionText;
+    [Tooltip("Legacy: Can be null if using static scene UI")]
+    public UnityEngine.UI.RawImage compressionDisplay;
 
     private void Start()
     {

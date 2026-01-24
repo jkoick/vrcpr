@@ -57,17 +57,23 @@ public class SceneControl : MonoBehaviour
     [Tooltip("Next Button GameObject")]
     private GameObject nextButton;
 
+    [Header("References")]
+    [SerializeField]
+    private QuestScreenReceiver questReceiver; // Added reference
+
     // Workflow State
-    public enum MenuStep { EnterID, Language, Type, Person, Room, Mode, Completed }
-    private MenuStep currentStep = MenuStep.EnterID;
+    public enum MenuStep { Language, EnterServerIP, ScanMarker, Type, Person, Room, Mode, Completed } // Reordered
+    private MenuStep currentStep = MenuStep.Language; // Start with Language
     
-    private string selectedMode = "start"; // Changed default? "vr" or "ar" 
+    private string selectedMode = "start"; 
 
 
     private string selectedType;
     private string selectedRoom;
     private string selectedPerson;
     private string itemID;
+    
+    public string ServerIP => itemID; // Expose for Scenario Managers
     
     // Current selection in the current step
     private string currentSelection;
@@ -82,6 +88,8 @@ public class SceneControl : MonoBehaviour
     private List<GameObject> activeButtons = new List<GameObject>();
     private TMP_InputField currentInputField;
     private Vector2 buttonSize = new Vector2(200, 50); // Default fallback
+
+    public bool IsMenuOpen => menuOpen;
 
     private void Awake()
     {
@@ -143,6 +151,18 @@ public class SceneControl : MonoBehaviour
         if(menuOpen)
         {
             currTime += Time.deltaTime;
+        }
+
+        // AR Gating Logic
+        if (currentStep == MenuStep.ScanMarker && nextButton != null)
+        {
+            bool hasMarkers = MarkerScanning.Instance != null && MarkerScanning.Instance.HasMarkers;
+            var btn = nextButton.GetComponent<UnityEngine.UI.Button>();
+            if (btn != null && btn.interactable != hasMarkers)
+            {
+                btn.interactable = hasMarkers;
+                // Optional: Update text to "Next" if scanned?
+            }
         }
         
         // Lazy Follow Logic
@@ -321,7 +341,7 @@ public class SceneControl : MonoBehaviour
         }
 
         // Go back to Language
-        currentStep = MenuStep.EnterID;
+        currentStep = MenuStep.Language;
         // Reset selections?
         // selectedMode = "start"; 
         // selectedType = "";
@@ -351,7 +371,6 @@ public class SceneControl : MonoBehaviour
         currentSelection = "";
         
         // Update Navigation Buttons (Interactable instead of Active)
-        
         if (backButton != null) 
         {
             backButton.SetActive(true); 
@@ -377,9 +396,7 @@ public class SceneControl : MonoBehaviour
             {
                  // Can't go back from Language (it's root)
                  if (btn != null) btn.interactable = false;
-                 if (btnText != null) btnText.text = GetTrans("btn_back"); // Default lang? Or key? "btn_back" might be in default lang initially.
-                 // Actually, on Language screen, we might want "Back" in English or generic? 
-                 // Let's stick to current loaded language.
+                 if (btnText != null) btnText.text = GetTrans("btn_back");
             }
             else
             {
@@ -415,14 +432,15 @@ public class SceneControl : MonoBehaviour
                 if (btnText != null) btnText.text = GetTrans("btn_next"); // Next
             }
             
-            // Allow Next on EnterID even without explicit selection event (user types)
-            if (step == MenuStep.EnterID)
+            // Allow Next on EnterServerIP even without explicit selection event (user types)
+            if (step == MenuStep.EnterServerIP)
             {
                 if (btn != null) btn.interactable = true;
             }
+            // ScanMarker next button is controlled via Update loop
         }
 
-        if (buttonContainer == null) return; // Allow buttonTemplate to be null if we are in EnterID mode and using inputFieldPrefab
+        if (buttonContainer == null) return; 
 
         string title = "";
         // Pairs of (Display Text, ID)
@@ -430,8 +448,17 @@ public class SceneControl : MonoBehaviour
 
         switch (step)
         {
-            case MenuStep.EnterID:
-                title = "Enter ID / Zadajte ID";
+            case MenuStep.Language:
+                title = "Language / Jazyk"; 
+                options.Add(new KeyValuePair<string, string>(GetTrans("lang_cs"), "cs"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("lang_sk"), "sk"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("lang_en"), "en"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("lang_de"), "de"));
+                break;
+
+            case MenuStep.EnterServerIP:
+                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("vr");
+                title = GetTrans("title_enter_ip");
                 if (inputFieldPrefab != null)
                 {
                     GameObject field = Instantiate(inputFieldPrefab, buttonContainer);
@@ -441,36 +468,45 @@ public class SceneControl : MonoBehaviour
                     field.transform.localScale = Vector3.one;
                     currentInputField = field.GetComponentInChildren<TMP_InputField>();
                     
-                    // Adjust size to fit menu
+                    if (currentInputField != null)
+                    {
+                        currentInputField.text = "ws://192.168.1.199:8888"; // Prefilled
+                    }
+                    
                     RectTransform rect = field.GetComponent<RectTransform>();
                     if (rect != null)
                     {
                          rect.sizeDelta = new Vector2(buttonSize.x, buttonSize.y);
-                         // Optional: Slightly larger height for input field?
-                         // rect.sizeDelta = new Vector2(buttonSize.x, 50); 
                     }
                     
-                    activeButtons.Add(field); // Track it to clear it later
+                    activeButtons.Add(field); 
                     SetLayerRecursively(field, uiLayerIndex);
-                    
-                    // Hook up keyboard display if needed or rely on prefab's scripts
-                    // If the prefab has InputField and XRKeyboardDisplay, it should just work.
                 }
                 else
                 {
                     Debug.LogError("SceneControl: inputFieldPrefab is not assigned!");
                 }
-                return; // START HERE, DO NOT CONTINUE TO OPTIONS LOOP
-                
-            case MenuStep.Language:
-                title = "Language / Jazyk"; 
-                options.Add(new KeyValuePair<string, string>(GetTrans("lang_cs"), "cs"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("lang_sk"), "sk"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("lang_en"), "en"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("lang_de"), "de"));
+                return; 
+
+            case MenuStep.ScanMarker:
+                // ENABLE PASSTHROUGH via XRModeManager
+                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("ar");
+
+                title = GetTrans("instr_scan_marker"); 
+                // Show instruction text instead of buttons?
+                // Or use a 'dummy' button to show status "Scanning..."
+                options.Add(new KeyValuePair<string, string>(GetTrans("instr_scan_marker") + "...", "")); 
+                // Start Scanning Logic
+                if (MarkerScanning.Instance != null)
+                {
+                    MarkerScanning.Instance.StartScanning();
+                }
                 break;
 
             case MenuStep.Type:
+                // DISABLE PASSTHROUGH
+                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("vr");
+
                 title = GetTrans("title_type");
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_kpr"), "kpr"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_aed"), "aed"));
@@ -480,7 +516,6 @@ public class SceneControl : MonoBehaviour
                 title = GetTrans("title_person");
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_man"), "man"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_woman"), "woman"));
-                // Child option removed - size is determined by marker ID
                 break;
 
             case MenuStep.Room:
@@ -505,9 +540,9 @@ public class SceneControl : MonoBehaviour
                 options.Add(new KeyValuePair<string, string>($"{GetTrans("label_type")}: {t_type}", ""));
                 options.Add(new KeyValuePair<string, string>($"{GetTrans("label_person")}: {t_person}", ""));
                 options.Add(new KeyValuePair<string, string>($"{GetTrans("label_room")}: {t_room}", ""));
-                options.Add(new KeyValuePair<string, string>($"{GetTrans("title_mode")}: {t_mode}", "")); // Reusing title_mode as label
+                options.Add(new KeyValuePair<string, string>($"{GetTrans("title_mode")}: {t_mode}", "")); 
                 if (!string.IsNullOrEmpty(itemID))
-                     options.Add(new KeyValuePair<string, string>($"ID: {itemID}", ""));
+                     options.Add(new KeyValuePair<string, string>($"IP: {itemID}", ""));
                 break;
         }
 
@@ -518,7 +553,7 @@ public class SceneControl : MonoBehaviour
         // Create Buttons
         foreach (var option in options)
         {
-            CreateButton(option.Key, option.Value, step == MenuStep.Completed);
+            CreateButton(option.Key, option.Value, step == MenuStep.Completed || step == MenuStep.ScanMarker); // ScanMarker items also non-interactive
         }
     }
 
@@ -648,15 +683,30 @@ public class SceneControl : MonoBehaviour
             return;
         }
 
-        if (currentStep == MenuStep.EnterID)
+        if (currentStep == MenuStep.EnterServerIP)
         {
-             // Validate?
              if (currentInputField != null)
              {
                  itemID = currentInputField.text;
-                 // Proceed even if empty? assuming yes or add validation
+                 if (questReceiver != null)
+                 {
+                     questReceiver.SetServerUrl(itemID);
+                     questReceiver.Connect();
+                 }
+                 else
+                 {
+                     Debug.LogWarning("SceneControl: QuestScreenReceiver not assigned!");
+                 }
              }
-             currentStep = MenuStep.Language;
+             currentStep = MenuStep.ScanMarker;
+             ShowStep(currentStep);
+             return;
+        }
+
+        if (currentStep == MenuStep.ScanMarker)
+        {
+             if (MarkerScanning.Instance != null) MarkerScanning.Instance.StopScanning();
+             currentStep = MenuStep.Type;
              ShowStep(currentStep);
              return;
         }
@@ -670,7 +720,7 @@ public class SceneControl : MonoBehaviour
         switch (currentStep)
         {
             case MenuStep.Language:
-                currentStep = MenuStep.Type;
+                currentStep = MenuStep.EnterServerIP;
                 ShowStep(currentStep);
                 break;
             case MenuStep.Type:
@@ -701,6 +751,20 @@ public class SceneControl : MonoBehaviour
         switch (currentStep)
         {
             case MenuStep.Type:
+                currentStep = MenuStep.ScanMarker;
+                // Note: Re-entering scan step will restart scanning automatically via ShowStep
+                ShowStep(currentStep);
+                break;
+            case MenuStep.ScanMarker:
+                // Stop scanning if going back?
+                if (MarkerScanning.Instance != null) MarkerScanning.Instance.StopScanning();
+                // Disable Passthrough
+                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("vr");
+                
+                currentStep = MenuStep.EnterServerIP;
+                ShowStep(currentStep);
+                break;
+            case MenuStep.EnterServerIP:
                 currentStep = MenuStep.Language;
                 ShowStep(currentStep);
                 break;
@@ -720,10 +784,6 @@ public class SceneControl : MonoBehaviour
                 ResetWorkflow();
                 break;
             case MenuStep.Language:
-                currentStep = MenuStep.EnterID;
-                ShowStep(currentStep);
-                break;
-            case MenuStep.EnterID:
                 break;
         }
     }

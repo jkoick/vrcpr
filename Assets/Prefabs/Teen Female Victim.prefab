@@ -444,7 +444,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &5052452851817361555
 Transform:
   m_ObjectHideFlags: 0
@@ -475,90 +475,6 @@ MonoBehaviour:
   currentState: 1
   instructionText: {fileID: 487353125980005848}
   audioSource: {fileID: 0}
-  OnScenarioStart:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 8499670721778073726}
-        m_TargetAssemblyTypeName: VictimPoseController, Assembly-CSharp
-        m_MethodName: SetPoseNormal
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 1
-  OnResponseCheckComplete:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 8499670721778073726}
-        m_TargetAssemblyTypeName: VictimPoseController, Assembly-CSharp
-        m_MethodName: SetPoseNormal
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  OnShirtUnbuttoned:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 8499670721778073726}
-        m_TargetAssemblyTypeName: VictimPoseController, Assembly-CSharp
-        m_MethodName: SetPoseShirtOpen
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  OnHeadTilted:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 8499670721778073726}
-        m_TargetAssemblyTypeName: VictimPoseController, Assembly-CSharp
-        m_MethodName: SetPoseShirtOpenHeadTiltedOpenMouth
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  OnBreathingCheckComplete:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 8499670721778073726}
-        m_TargetAssemblyTypeName: VictimPoseController, Assembly-CSharp
-        m_MethodName: SetPoseShirtOpenHeadTilted
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  OnCallForHelpComplete:
-    m_PersistentCalls:
-      m_Calls: []
-  OnCompressionsComplete:
-    m_PersistentCalls:
-      m_Calls: []
-  OnScenarioComplete:
-    m_PersistentCalls:
-      m_Calls: []
   scenarioType: kpr
   shoulderProps:
   - {fileID: 9123850096271381234}
@@ -569,7 +485,8 @@ MonoBehaviour:
   - {fileID: 1934549217369452480}
   aedPadProps:
   - {fileID: 2471790906902409668}
-  - {fileID: 0}
+  - {fileID: 3711594199282932247}
+  compressionDisplay: {fileID: 8836418378656180400}
 --- !u!114 &5838437031937703994
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -596,6 +513,7 @@ GameObject:
   - component: {fileID: 1424858695412716567}
   - component: {fileID: 8499670721778073726}
   - component: {fileID: 1187158874856631882}
+  - component: {fileID: 1712762485110777142}
   m_Layer: 0
   m_Name: Teen Female Victim
   m_TagString: Untagged
@@ -677,6 +595,119 @@ MonoBehaviour:
   aedPadProps:
   - {fileID: 2471790906902409668}
   - {fileID: 3711594199282932247}
+  OnScenarioStart:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 8499670721778073726}
+        m_TargetAssemblyTypeName: VictimPoseController, Assembly-CSharp
+        m_MethodName: SetPoseNormal
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  OnResponseCheckComplete:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 8499670721778073726}
+        m_TargetAssemblyTypeName: VictimPoseController, Assembly-CSharp
+        m_MethodName: SetPoseShirtOpen
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  OnShirtUnbuttoned:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 8499670721778073726}
+        m_TargetAssemblyTypeName: VictimPoseController, Assembly-CSharp
+        m_MethodName: SetPoseShirtOpenHeadTilted
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  OnHeadTilted:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 8499670721778073726}
+        m_TargetAssemblyTypeName: VictimPoseController, Assembly-CSharp
+        m_MethodName: SetPoseShirtOpenHeadTiltedOpenMouth
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  OnBreathingCheckComplete:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 8499670721778073726}
+        m_TargetAssemblyTypeName: VictimPoseController, Assembly-CSharp
+        m_MethodName: SetPoseShirtOpenHeadTilted
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  OnCallForHelpComplete:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 8499670721778073726}
+        m_TargetAssemblyTypeName: VictimPoseController, Assembly-CSharp
+        m_MethodName: SetPoseShirtOpenHeadTilted
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  OnCompressionsComplete:
+    m_PersistentCalls:
+      m_Calls: []
+  OnScenarioComplete:
+    m_PersistentCalls:
+      m_Calls: []
+  instructionText: {fileID: 487353125980005848}
+  compressionDisplay: {fileID: 8836418378656180400}
+--- !u!114 &1712762485110777142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1159690163177550165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6bb55e5ac2904966bc0a080cf3976fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sensitivity: 0.03
+  sampleWindow: 64
+  showDebugOnUI: 1
 --- !u!1 &2549556987195422315
 GameObject:
   m_ObjectHideFlags: 0
@@ -1483,6 +1514,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2002649143845955153}
+  - {fileID: 6252687144944000275}
   m_Father: {fileID: 1424858695412716567}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -2230,6 +2262,114 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8648302933296674159}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3bea80955cc04ecda60cc916097cb09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetCamera: {fileID: 0}
+  distanceFromCamera: 2.5
+  heightOffset: -0.3
+  positionSmoothSpeed: 5
+  rotationSmoothSpeed: 7
+  snapOnEnable: 1
+  onlyFollowOnLargeTurns: 0
+  angleTurnThreshold: 30
+--- !u!1 &8754663284343070210
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6252687144944000275}
+  - component: {fileID: 650482325843294550}
+  - component: {fileID: 8836418378656180400}
+  - component: {fileID: 7806709794575388268}
+  - component: {fileID: 5292445262549927120}
+  m_Layer: 0
+  m_Name: CompressionDisplay
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &6252687144944000275
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8754663284343070210}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 390475375480570743}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &650482325843294550
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8754663284343070210}
+  m_CullTransparentMesh: 1
+--- !u!114 &8836418378656180400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8754663284343070210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Texture: {fileID: 0}
+  m_UVRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+--- !u!114 &7806709794575388268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8754663284343070210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43fd0904af5764aa4b4737dc7a15ad2b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetDisplay: {fileID: 8836418378656180400}
+  signalingServerUrl: ws://192.168.1.199:8888
+--- !u!114 &5292445262549927120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8754663284343070210}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e3bea80955cc04ecda60cc916097cb09, type: 3}

@@ -15,6 +15,9 @@ public class MarkerScanning : MonoBehaviour
 
     public static MarkerScanning Instance { get; private set; }
 
+    public bool HasMarkers => markerObjectList.Count > 0;
+    private bool isScanning = false;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -33,8 +36,20 @@ public class MarkerScanning : MonoBehaviour
         PXR_Enterprise.InitEnterpriseService();
         PXR_Enterprise.BindEnterpriseService((bound) =>
         {
-            ScanMarkers(); // Begin scanning for markers once the service is bound
+            if (isScanning) ScanMarkers(); // Only scan if explicitly started
         });
+    }
+
+    public void StartScanning()
+    {
+        if (isScanning) return;
+        isScanning = true;
+        ScanMarkers();
+    }
+
+    public void StopScanning()
+    {
+        isScanning = false;
     }
 
     public void ClearMarkers()
@@ -147,6 +162,40 @@ public class MarkerScanning : MonoBehaviour
                 }
             }
         }));
+    }
+
+    public void RefreshMarkers()
+    {
+        if (ScenarioManager.Instance == null) return;
+        
+        Debug.Log("MarkerScanning: Refreshing Markers (Gender Swap)...");
+        List<int> ids = new List<int>(markerObjectList.Keys);
+        
+        foreach (int id in ids)
+        {
+            GameObject currentObj = markerObjectList[id];
+            
+            // 1. Get Transform Data
+            Vector3 pos = currentObj.transform.position;
+            Quaternion rot = currentObj.transform.rotation;
+            Transform parent = currentObj.transform.parent; 
+            
+            // 2. Destroy Old
+            Destroy(currentObj);
+            
+            // 3. Instantiate New
+            GameObject newPrefab = GetPrefabForMarker(id);
+            if (newPrefab != null)
+            {
+                GameObject newObj = Instantiate(newPrefab, pos, rot, parent);
+                markerObjectList[id] = newObj; 
+            }
+            else
+            {
+                Debug.LogWarning($"MarkerScanning: No prefab found for ID {id} during refresh.");
+                markerObjectList.Remove(id);
+            }
+        }
     }
 
     // Returns the appropriate prefab based on the marker ID
