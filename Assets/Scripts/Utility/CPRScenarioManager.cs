@@ -284,14 +284,22 @@ public class CPRScenarioManager : MonoBehaviour
         {
             // Flow: Call -> Compressions (Skip AED)
             currentState = CPRState.Compressions;
-            UpdateInstruction(GetTrans("instr_step6_cpr_start"));
+            // UpdateInstruction(GetTrans("instr_step6_cpr_start")); // Replaced by Display
+            
+            // Enable Display for CPR
+            SetCompressionDisplayState(true);
+            if (compressionReceiver != null)
+            {
+                compressionReceiver.Connect();
+            }
+
             UpdatePropInteractivity();
             // Trigger compressions event if needed
             
             // TRIGGER VICTIM EVENT (Call Complete -> Move to Compressions)
             if(activeVictim != null) activeVictim.OnCallForHelpComplete?.Invoke();
             
-            Debug.Log("Call For Help Complete -> CPR Mode (Skip AED)");
+            Debug.Log("Call For Help Complete -> CPR Mode (Skip AED, Display Active)");
         }
     }
 
