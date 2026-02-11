@@ -9,6 +9,7 @@
     { "key": "btn_next", "cs": "Dále", "sk": "Ďalej", "en": "Next", "de": "Weiter" },
     { "key": "btn_back", "cs": "Zpět", "sk": "Späť", "en": "Back", "de": "Zurück" },
     { "key": "btn_reset", "cs": "Resetovat", "sk": "Resetovať", "en": "Reset", "de": "Zurücksetzen" },
+    { "key": "btn_finish_test", "cs": "Ukončit Test", "sk": "Ukončiť Test", "en": "Finish Test", "de": "Test Beenden" },
     { "key": "btn_continue", "cs": "Pokračovat", "sk": "Pokračovať", "en": "Continue", "de": "Weiter" },
     { "key": "opt_kpr", "cs": "KPR", "sk": "KPR", "en": "CPR", "de": "HLW" },
     { "key": "opt_aed", "cs": "AED", "sk": "AED", "en": "AED", "de": "AED" },

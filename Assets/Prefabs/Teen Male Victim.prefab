@@ -476,6 +476,7 @@ MonoBehaviour:
   instructionText: {fileID: 487353125980005848}
   audioSource: {fileID: 0}
   scenarioType: kpr
+  isTestMode: 0
   shoulderProps:
   - {fileID: 9123850096271381234}
   - {fileID: 1788185474057242110}
@@ -486,6 +487,7 @@ MonoBehaviour:
   aedPadProps:
   - {fileID: 2471790906902409668}
   - {fileID: 3711594199282932247}
+  interactionCooldown: 2
   compressionDisplay: {fileID: 5430143347085026543}
 --- !u!114 &5838437031937703994
 MonoBehaviour:
@@ -2058,6 +2060,7 @@ GameObject:
   - component: {fileID: 9192721324912280043}
   - component: {fileID: 7644087988716589877}
   - component: {fileID: 3720569576171156919}
+  - component: {fileID: 6566584652314857125}
   m_Layer: 0
   m_Name: Chest
   m_TagString: Untagged
@@ -2241,6 +2244,28 @@ MonoBehaviour:
   interactOnHover: 1
   breathingCheckDistance: 0.3
   breathingCheckDuration: 3
+--- !u!114 &6566584652314857125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7518388191361188257}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c736928de18e44a489f0806e91f4a97c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  handTag: PlayerHand
+  handLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  requiredTime: 15
+  currentTime: 0
+  isCompressing: 0
+  OnCPRCompleted:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &8648302933296674159
 GameObject:
   m_ObjectHideFlags: 0

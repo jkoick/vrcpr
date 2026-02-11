@@ -59,12 +59,18 @@ public class CPRScenarioManager : MonoBehaviour
 
     [Header("Scenario Settings")]
     public string scenarioType = "kpr"; // "kpr" (CPR) or "aed"
+    public bool isTestMode = false; // "Training" vs "Test"
 
     [Header("Interactable Props")]
     public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> shoulderProps; 
     public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> callForHelpProps;
     public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> aedCaseProps; // NEW: The closed case
     public System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> aedPadProps;  // NEW: The pads
+
+    [Header("Interaction Settings")]
+    [Tooltip("Minimum time (seconds) between state transitions to prevent accidental double-clicks.")]
+    public float interactionCooldown = 2.0f;
+    private float lastInteractionTime = 0f;
 
     [Header("Compression Display")]
     public UnityEngine.UI.RawImage compressionDisplay;
@@ -204,17 +210,42 @@ public class CPRScenarioManager : MonoBehaviour
         Debug.Log($"CPRScenarioManager: StartScenario Called. Type={scenarioType}");
         // BOTH modes now start from the beginning
         currentState = CPRState.ResponseCheck;
-        SetCompressionDisplayState(false); // Reset UI
+        
+        // Reset UI (Default off, overridden below if Test Mode)
+        SetCompressionDisplayState(false); 
         
         // Strict Sequence: Shout FIRST
         hasShouted = false; 
  
         aedOpened = false;
 
+        if (isTestMode)
+        {
+             if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.StartSession(scenarioType);
+             
+             // Test Mode: ALWAYS Show Compression Display (Screen Share)
+             SetCompressionDisplayState(true);
+             if (compressionReceiver != null) compressionReceiver.Connect();
+             Debug.Log("Test Mode Started: Display Enabled for Screen Share.");
+        }
+
         UpdateInstruction(GetTrans("instr_step1_shout"));
-        UpdatePropInteractivity(); 
-        UpdateInstruction(GetTrans("instr_step1_shout"));
-        UpdatePropInteractivity(); 
+        UpdatePropInteractivity();  
+        
+        lastInteractionTime = Time.time; // Reset timer on start
+        
+        // Force Close AEDs to ensure they start closed (especially for Test Mode)
+        if (aedCaseProps != null)
+        {
+             foreach (var prop in aedCaseProps)
+             {
+                 if (prop != null)
+                 {
+                     var controller = prop.GetComponentInParent<AEDDeviceController>();
+                     if (controller != null) controller.ForceClose();
+                 }
+             }
+        }
         
         // TRIGGER VICTIM EVENT
         if(activeVictim != null) activeVictim.OnScenarioStart?.Invoke();
@@ -265,6 +296,7 @@ public class CPRScenarioManager : MonoBehaviour
     public void CompleteCallForHelp()
     {
         if (currentState != CPRState.CallForHelp) return;
+        if (!CanInteract()) return; // Debounce
 
         // BRANCHING LOGIC
         if (scenarioType == "aed")
@@ -272,6 +304,12 @@ public class CPRScenarioManager : MonoBehaviour
             // Flow: Call -> AED -> Compressions
             currentState = CPRState.AED;
             aedOpened = false; // Reset
+            
+            if (isTestMode) 
+            {
+                if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("CallHelp");
+            }
+            
             UpdateInstruction(GetTrans("instr_step6_aed_open"));
             UpdatePropInteractivity(); 
             
@@ -311,11 +349,31 @@ public class CPRScenarioManager : MonoBehaviour
             foreach (var item in list) if (item != null) item.enabled = state;
         }
 
-        // Reset All
+        // Reset All first
         SetInteractables(shoulderProps, false);
         SetInteractables(callForHelpProps, false);
         SetInteractables(aedCaseProps, false);
         SetInteractables(aedPadProps, false);
+
+        // TEST MODE: Permissive State Machine (Everything Unlock)
+        if (isTestMode)
+        {
+            SetInteractables(shoulderProps, true);
+            SetInteractables(callForHelpProps, true);
+            // AED unlocked only if active? Or always?
+            // "let the user do what they want with the available resources"
+            // If scenarioType is KPR, user shouldn't have AED? Or should they? 
+            // Assuming resources match scenario type.
+            
+            if (scenarioType == "aed")
+            {
+                 SetInteractables(aedCaseProps, true);
+                 // Permissive: Always enable Pad interactables. 
+                 // Visuals (GameObject active/inactive) are handled by AEDDeviceController.
+                 SetInteractables(aedPadProps, true); 
+            }
+            return; 
+        }
 
         // Enable based on state
         if (currentState == CPRState.CallForHelp)
@@ -351,9 +409,17 @@ public class CPRScenarioManager : MonoBehaviour
     {
         if (currentState != CPRState.ResponseCheck) return;
         if (hasShouted) return; // Already Done
+        // Note: Shout is usually audio/distance based, maybe strict debounce isn't needed? 
+        // But preventing instant Shake unlock is good.
+        if (!CanInteract()) return; 
         
         hasShouted = true;
         Debug.Log("Shout Detected! Unlocking Shoulders...");
+        
+        if (isTestMode) 
+        {
+            if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("Shout");
+        }
         
         UpdateInstruction(GetTrans("instr_step1_shake"));
         UpdatePropInteractivity(); // This unlocks the shoulders
@@ -363,10 +429,16 @@ public class CPRScenarioManager : MonoBehaviour
     public void CompleteResponseCheck()
     {
         if (currentState != CPRState.ResponseCheck) return;
+        if (!CanInteract()) return; // Debounce
         
         // Since shoulders are locked, we can assume if this is called, Shake is valid.
         // hasShaken = true;
         Debug.Log("Shake Detected!");
+
+        if (isTestMode) 
+        {
+            if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("Shake");
+        }
         
         // Move to next step
         currentState = CPRState.Breathing_Unbutton;
@@ -385,8 +457,15 @@ public class CPRScenarioManager : MonoBehaviour
     public void CompleteUnbuttoning()
     {
         if (currentState != CPRState.Breathing_Unbutton) return;
+        if (!CanInteract()) return; // Debounce
 
         currentState = CPRState.Breathing_HeadTilt;
+        
+        if (isTestMode) 
+        {
+            if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("Unbutton");
+        }
+        
         UpdateInstruction(GetTrans("instr_step3_tilt"));
         currentState = CPRState.Breathing_HeadTilt;
         UpdateInstruction(GetTrans("instr_step3_tilt"));
@@ -401,8 +480,15 @@ public class CPRScenarioManager : MonoBehaviour
     public void CompleteHeadTilt()
     {
         if (currentState != CPRState.Breathing_HeadTilt) return;
+        if (!CanInteract()) return; // Debounce
 
         currentState = CPRState.Breathing_Check;
+        
+        if (isTestMode) 
+        {
+            if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("HeadTilt");
+        }
+        
         UpdateInstruction(GetTrans("instr_step4_check"));
         currentState = CPRState.Breathing_Check;
         UpdateInstruction(GetTrans("instr_step4_check"));
@@ -417,8 +503,15 @@ public class CPRScenarioManager : MonoBehaviour
     public void CompleteBreathingCheck()
     {
         if (currentState != CPRState.Breathing_Check) return;
+        if (!CanInteract()) return; // Debounce
 
         currentState = CPRState.CallForHelp;
+        
+        if (isTestMode) 
+        {
+            if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("CheckBreathing");
+        }
+        
         UpdateInstruction(GetTrans("instr_step5_call"));
         currentState = CPRState.CallForHelp;
         UpdateInstruction(GetTrans("instr_step5_call"));
@@ -438,10 +531,19 @@ public class CPRScenarioManager : MonoBehaviour
 
     public void RegisterAEDOpened()
     {
-        if (currentState != CPRState.AED) return;
+        // In Test Mode, we allow opening mostly anytime if available. 
+        // In Training, strict check.
+        if (!isTestMode && currentState != CPRState.AED) return;
+        
         if (aedOpened) return; // Already done
 
         aedOpened = true; 
+        
+        if (isTestMode) 
+        {
+            if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("AED_Open");
+        }
+
         UpdateInstruction(GetTrans("instr_step6b_pads"));
         UpdatePropInteractivity(); // Unlocks Pads (via aedPadProps)
         Debug.Log("AED Case Opened -> Enable Pads");
@@ -451,6 +553,7 @@ public class CPRScenarioManager : MonoBehaviour
     public void CompleteCompressions()
     {
         if (currentState != CPRState.Compressions) return;
+        if (!CanInteract()) return; // Debounce
         
         // TRIGGER VICTIM EVENT
         if(activeVictim != null) activeVictim.OnCompressionsComplete?.Invoke();
@@ -465,6 +568,11 @@ public class CPRScenarioManager : MonoBehaviour
     {
         padsPlaced++;
         Debug.Log($"Pads Placed: {padsPlaced}/2");
+        
+        if (isTestMode && padsPlaced == 2)
+        {
+            if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("AED_Pads");
+        }
         
         if (padsPlaced >= 2)
         {
@@ -513,11 +621,41 @@ public class CPRScenarioManager : MonoBehaviour
 
     public void UpdateInstruction(string text)
     {
+        if (isTestMode)
+        {
+            // Test Mode: Hide Instructions
+            if (instructionText != null) instructionText.gameObject.SetActive(false);
+            return; 
+        }
+
         if (instructionText != null)
         {
+            instructionText.gameObject.SetActive(true); // Ensure visible in Training
             instructionText.text = text;
         }
         currentInstructionText = text; // Cache it
+    }
+
+    // Called by UI Button
+    public void EndTestSession()
+    {
+        if (!isTestMode) return;
+        
+        if (TestSessionLogger.Instance != null)
+        {
+            string report = TestSessionLogger.Instance.GenerateReport();
+            
+            // Hide Display so text is readable
+            SetCompressionDisplayState(false);
+
+            // Show Report on Instruction Panel (Force Enable for result)
+            if (instructionText != null)
+            {
+                instructionText.gameObject.SetActive(true);
+                instructionText.text = report;
+            }
+            Debug.Log(report);
+        }
     }
 
     private string GetTrans(string key)
@@ -525,5 +663,17 @@ public class CPRScenarioManager : MonoBehaviour
         if (LocalizationManager.Instance != null)
             return LocalizationManager.Instance.GetTranslation(key);
         return key;
+    }
+    
+    // Internal Debounce Check
+    private bool CanInteract()
+    {
+        if (Time.time < lastInteractionTime + interactionCooldown)
+        {
+             Debug.Log($"Ignored Interaction (Cooldown): {Time.time} < {lastInteractionTime + interactionCooldown}");
+             return false;
+        }
+        lastInteractionTime = Time.time;
+        return true;
     }
 }

@@ -1194,10 +1194,12 @@ MonoBehaviour:
   instructionText: {fileID: 220990908}
   audioSource: {fileID: 0}
   scenarioType: kpr
+  isTestMode: 0
   shoulderProps: []
   callForHelpProps: []
   aedCaseProps: []
   aedPadProps: []
+  interactionCooldown: 2
   compressionDisplay: {fileID: 2096191950}
 --- !u!4 &956641550
 Transform:
@@ -1501,6 +1503,70 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1596923137
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1596923139}
+  - component: {fileID: 1596923138}
+  m_Layer: 0
+  m_Name: TestSessionLogger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1596923138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1596923137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab3c61bd63d447409350ffe72705979, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sessionLogs: []
+  isSessionActive: 0
+  goldenPathCPR:
+  - Shout
+  - Shake
+  - Unbutton
+  - HeadTilt
+  - CheckBreathing
+  - CallHelp
+  - CPR_Performed
+  goldenPathAED:
+  - Shout
+  - Shake
+  - Unbutton
+  - HeadTilt
+  - CheckBreathing
+  - CallHelp
+  - AED_Open
+  - AED_Pads
+  - CPR_Performed
+--- !u!4 &1596923139
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1596923137}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.4728599, y: 2.9547987, z: 3.63758}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1725988303
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1712,7 +1778,7 @@ MonoBehaviour:
     figurineType: 1
   - markerId: 50
     figurineType: 2
-  - markerId: 1
+  - markerId: 51
     figurineType: 3
   adultMalePrefab: {fileID: 1159690163177550165, guid: 1b7f613cde6954b4fa027e91d0e9b762,
     type: 3}
@@ -1726,8 +1792,10 @@ MonoBehaviour:
     type: 3}
   teenFemalePrefab: {fileID: 1159690163177550165, guid: c7cc3b8bcbc074836b9d9057d4be319c,
     type: 3}
-  newbornMalePrefab: {fileID: 0}
-  newbornFemalePrefab: {fileID: 0}
+  newbornMalePrefab: {fileID: 1159690163177550165, guid: 55eed85e5ec73484bbae0da1c3f45608,
+    type: 3}
+  newbornFemalePrefab: {fileID: 1159690163177550165, guid: 1295d379eeeb043ddb2ed017c30d276e,
+    type: 3}
   room1Prefab: {fileID: 2478950334969273920, guid: 5ac6086df114a4375928d1554a097dd7,
     type: 3}
   room2Prefab: {fileID: 3710107436482789921, guid: 5ae41ebe9fb7640609471940682bb395,
@@ -20189,3 +20257,4 @@ SceneRoots:
   - {fileID: 1309725640}
   - {fileID: 956641550}
   - {fileID: 1175991427}
+  - {fileID: 1596923139}

@@ -537,12 +537,25 @@ public class SceneControl : MonoBehaviour
                 string t_person = GetTrans("opt_" + selectedPerson);
                 string t_mode = GetTrans("mode_" + selectedMode); 
                 
-                options.Add(new KeyValuePair<string, string>($"{GetTrans("label_type")}: {t_type}", ""));
-                options.Add(new KeyValuePair<string, string>($"{GetTrans("label_person")}: {t_person}", ""));
-                options.Add(new KeyValuePair<string, string>($"{GetTrans("label_room")}: {t_room}", ""));
-                options.Add(new KeyValuePair<string, string>($"{GetTrans("title_mode")}: {t_mode}", "")); 
-                if (!string.IsNullOrEmpty(itemID))
-                     options.Add(new KeyValuePair<string, string>($"IP: {itemID}", ""));
+                // AR / Test Mode: Partial Summary to save space for "Finish" button
+                if (selectedMode == "ar")
+                {
+                    options.Add(new KeyValuePair<string, string>($"{GetTrans("label_type")}: {t_type}", ""));
+                    // options.Add(new KeyValuePair<string, string>($"{GetTrans("title_mode")}: {t_mode}", "")); 
+                    
+                    // Add Finish Button Prominently
+                    options.Add(new KeyValuePair<string, string>(GetTrans("btn_finish_test"), "finish_test"));
+                }
+                else
+                {
+                    // VR / Training: Full Summary
+                    options.Add(new KeyValuePair<string, string>($"{GetTrans("label_type")}: {t_type}", ""));
+                    options.Add(new KeyValuePair<string, string>($"{GetTrans("label_person")}: {t_person}", ""));
+                    options.Add(new KeyValuePair<string, string>($"{GetTrans("label_room")}: {t_room}", ""));
+                    options.Add(new KeyValuePair<string, string>($"{GetTrans("title_mode")}: {t_mode}", "")); 
+                    if (!string.IsNullOrEmpty(itemID))
+                         options.Add(new KeyValuePair<string, string>($"IP: {itemID}", ""));
+                }
                 break;
         }
 
@@ -618,7 +631,15 @@ public class SceneControl : MonoBehaviour
 
     public void OnOptionSelected(string value)
     {
-        if (currentStep == MenuStep.Completed) return;
+        if (currentStep == MenuStep.Completed) 
+        {
+            if (value == "finish_test")
+            {
+                if (CPRScenarioManager.Instance != null) CPRScenarioManager.Instance.EndTestSession();
+                MenuOff();
+            }
+            return;
+        }
 
         currentSelection = value; // Value is now ID (cs, kpr, etc.)
 
@@ -796,6 +817,7 @@ public class SceneControl : MonoBehaviour
             currentSceneTextUi.text = result;
         
         // TODO: Trigger actual application logic here (e.g. LoadScene or Setup Simulation)
+        // Actual application logic
         if (ScenarioManager.Instance != null)
         {
             ScenarioManager.Instance.SetScenario(selectedType, selectedRoom, selectedPerson);
@@ -803,6 +825,12 @@ public class SceneControl : MonoBehaviour
         else
         {
             Debug.LogWarning("SceneControl: ScenarioManager instance not found!");
+        }
+        
+        if (CPRScenarioManager.Instance != null)
+        {
+            CPRScenarioManager.Instance.isTestMode = (selectedMode == "ar");
+            Debug.Log($"SceneControl: Set Test Mode to {(selectedMode == "ar")}");
         }
 
         // Trigger CPR Scenario if available
