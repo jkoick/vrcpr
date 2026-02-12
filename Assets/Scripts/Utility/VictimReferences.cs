@@ -11,6 +11,16 @@ public class VictimReferences : MonoBehaviour
     public List<XRBaseInteractable> aedCaseProps; 
     public List<XRBaseInteractable> aedPadProps;
 
+    [System.Serializable]
+    public struct StepGuide
+    {
+        public CPRScenarioManager.CPRState state;
+        public GameObject guideObject;
+    }
+
+    [Header("Visual Guides")]
+    public List<StepGuide> stepGuides;
+
     [Header("Animation / Pose Events")]
     [Tooltip("Triggered when Scenario Starts (Reset Pose)")]
     public UnityEvent OnScenarioStart;

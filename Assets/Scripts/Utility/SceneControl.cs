@@ -91,6 +91,19 @@ public class SceneControl : MonoBehaviour
 
     public bool IsMenuOpen => menuOpen;
 
+    [Header("Audio")]
+    public AudioClip menuClickSound;
+    private AudioSource audioSource;
+
+    private void PlayMenuSound()
+    {
+        if (menuClickSound != null)
+        {
+            if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
+            audioSource.PlayOneShot(menuClickSound);
+        }
+    }
+
     private void Awake()
     {
         Instance = this;
@@ -640,6 +653,7 @@ public class SceneControl : MonoBehaviour
 
     public void OnOptionSelected(string value)
     {
+        PlayMenuSound();
         if (currentStep == MenuStep.Completed) 
         {
             if (value == "finish_test")
@@ -706,6 +720,7 @@ public class SceneControl : MonoBehaviour
     
     public void OnNextPressed()
     {
+        PlayMenuSound();
         if (currentStep == MenuStep.Completed)
         {
             CompleteWorkflow();
@@ -782,6 +797,7 @@ public class SceneControl : MonoBehaviour
     
     public void OnBackPressed()
     {
+        PlayMenuSound();
         switch (currentStep)
         {
             case MenuStep.Type:
@@ -850,7 +866,12 @@ public class SceneControl : MonoBehaviour
         if (CPRScenarioManager.Instance != null)
         {
             CPRScenarioManager.Instance.SetScenarioType(selectedType);
-            CPRScenarioManager.Instance.StartScenario();
+            
+            // Only start if not already running (prevents reset on menu open/close)
+            if (CPRScenarioManager.Instance.CurrentState == CPRScenarioManager.CPRState.None)
+            {
+                CPRScenarioManager.Instance.StartScenario();
+            }
         }
     }
 

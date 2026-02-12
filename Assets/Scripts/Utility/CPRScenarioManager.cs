@@ -1,6 +1,10 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Filtering;
+using System.Linq;
+
 
 public class CPRScenarioManager : MonoBehaviour
 {
@@ -29,9 +33,19 @@ public class CPRScenarioManager : MonoBehaviour
     public TMPro.TextMeshProUGUI instructionText;
     private string currentInstructionText; // Cache for late binding
     public AudioSource audioSource;
+    public AudioClip stepCompleteSound;
+
+    private void PlayStepCompleteSound()
+    {
+        if (stepCompleteSound != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(stepCompleteSound);
+        }
+    }
 
     [Header("Active Victim")]
     private VictimReferences activeVictim;
+    private System.Collections.Generic.List<VictimReferences.StepGuide> currentGuides;
 
     /* LEGACY EVENTS (Moved to VictimReferences) - Keeping for compilation but should be unused
     public UnityEvent OnScenarioStart; 
@@ -81,6 +95,7 @@ public class CPRScenarioManager : MonoBehaviour
     {
         Debug.Log("CPRScenarioManager: Registering new Victim References...");
         this.activeVictim = refs; // STORE REFERENCE
+        this.currentGuides = refs.stepGuides; // Store Guides
         
         this.shoulderProps = refs.shoulderProps;
         this.callForHelpProps = refs.callForHelpProps;
@@ -166,7 +181,40 @@ public class CPRScenarioManager : MonoBehaviour
         Debug.Log($"CPRScenarioManager: RegisterVictim handling AED visibility. Type={scenarioType}, Show={showAed}");
         UpdateAEDVisibility(showAed);
         
+        // Apply Interaction Filters (Collision Only)
+        EnforceCollisionOnly(shoulderProps);
+        EnforceCollisionOnly(callForHelpProps);
+        EnforceCollisionOnly(aedCaseProps);
+        EnforceCollisionOnly(aedPadProps);
+
         UpdatePropInteractivity(); // Refresh state immediately
+        UpdateVisualGuides(); // Initialize Guides
+    }
+
+    private void UpdateVisualGuides()
+    {
+        if (currentGuides == null) return;
+        
+        // Show guides ONLY in Training (VR) mode
+        // isTestMode = AR/Assessment -> NO Guides
+        // !isTestMode = Training/VR -> SHOW Guides
+        bool showGuides = !isTestMode;
+
+        foreach (var guide in currentGuides)
+        {
+            if (guide.guideObject != null)
+            {
+                bool isActive = showGuides && (guide.state == currentState);
+                
+                // SPECIAL RULE: ResponseCheck guides (Shoulder Shake) only show AFTER Shout
+                if (guide.state == CPRState.ResponseCheck && !hasShouted)
+                {
+                    isActive = false;
+                }
+
+                guide.guideObject.SetActive(isActive);
+            }
+        }
     }
 
     private void SetCompressionDisplayState(bool active)
@@ -236,6 +284,7 @@ public class CPRScenarioManager : MonoBehaviour
 
         UpdateInstruction(GetTrans("instr_step1_shout"));
         UpdatePropInteractivity();  
+        UpdateVisualGuides();
         
         lastInteractionTime = Time.time; // Reset timer on start
         
@@ -317,6 +366,7 @@ public class CPRScenarioManager : MonoBehaviour
             
             UpdateInstruction(GetTrans("instr_step6_aed_open"));
             UpdatePropInteractivity(); 
+            UpdateVisualGuides();
             
             // TRIGGER VICTIM EVENT (Call Complete -> Move to AED)
             if(activeVictim != null) activeVictim.OnCallForHelpComplete?.Invoke();
@@ -337,6 +387,7 @@ public class CPRScenarioManager : MonoBehaviour
             }
 
             UpdatePropInteractivity();
+            UpdateVisualGuides();
             // Trigger compressions event if needed
             
             // TRIGGER VICTIM EVENT (Call Complete -> Move to Compressions)
@@ -428,6 +479,8 @@ public class CPRScenarioManager : MonoBehaviour
         
         UpdateInstruction(GetTrans("instr_step1_shake"));
         UpdatePropInteractivity(); // This unlocks the shoulders
+        UpdateVisualGuides(); // Update guides if any (e.g. maybe separate shout/shake guides?)
+        PlayStepCompleteSound();
     }
 
     // Called by Shake interaction (which is unlocked by RegisterShout)
@@ -455,6 +508,8 @@ public class CPRScenarioManager : MonoBehaviour
         if(activeVictim != null) activeVictim.OnResponseCheckComplete?.Invoke();
         
         UpdatePropInteractivity(); // Locks shoulders again
+        UpdateVisualGuides();
+        PlayStepCompleteSound();
         Debug.Log("Response Check Complete -> Breathing (Unbutton)");
     }
 
@@ -474,9 +529,11 @@ public class CPRScenarioManager : MonoBehaviour
         UpdateInstruction(GetTrans("instr_step3_tilt"));
         currentState = CPRState.Breathing_HeadTilt;
         UpdateInstruction(GetTrans("instr_step3_tilt"));
+        UpdateVisualGuides();
         
         // TRIGGER VICTIM EVENT
         if(activeVictim != null) activeVictim.OnShirtUnbuttoned?.Invoke();
+        PlayStepCompleteSound();
         
         Debug.Log("Unbutton Complete -> Breathing (Head Tilt)");
     }
@@ -497,9 +554,11 @@ public class CPRScenarioManager : MonoBehaviour
         UpdateInstruction(GetTrans("instr_step4_check"));
         currentState = CPRState.Breathing_Check;
         UpdateInstruction(GetTrans("instr_step4_check"));
+        UpdateVisualGuides();
         
         // TRIGGER VICTIM EVENT
         if(activeVictim != null) activeVictim.OnHeadTilted?.Invoke();
+        PlayStepCompleteSound();
         
         Debug.Log("Head Tilt Complete -> Breathing (Check)");
     }
@@ -525,7 +584,10 @@ public class CPRScenarioManager : MonoBehaviour
         if(activeVictim != null) activeVictim.OnBreathingCheckComplete?.Invoke();
         
         UpdatePropInteractivity();
+        UpdateVisualGuides();
+        PlayStepCompleteSound();
         Debug.Log("Breathing Check Complete -> Call For Help");
+
     }
 
     // Step 5 -> Step 6 (Compressions/AED)
@@ -551,6 +613,8 @@ public class CPRScenarioManager : MonoBehaviour
 
         UpdateInstruction(GetTrans("instr_step6b_pads"));
         UpdatePropInteractivity(); // Unlocks Pads (via aedPadProps)
+        UpdateVisualGuides();
+        PlayStepCompleteSound();
         Debug.Log("AED Case Opened -> Enable Pads");
     }
 
@@ -606,6 +670,8 @@ public class CPRScenarioManager : MonoBehaviour
         
         // Optional event if needed: OnAEDComplete?.Invoke(); 
         UpdatePropInteractivity(); // Locks AED
+        UpdateVisualGuides();
+        PlayStepCompleteSound();
         Debug.Log("AED Complete -> Compressions (Display Active)");
     }
 
@@ -617,6 +683,7 @@ public class CPRScenarioManager : MonoBehaviour
         currentState = CPRState.None;
         SetCompressionDisplayState(false); // Reset UI
         UpdateInstruction(GetTrans("instr_complete"));
+        UpdateVisualGuides();
         
         // TRIGGER VICTIM EVENT
         if(activeVictim != null) activeVictim.OnScenarioComplete?.Invoke();
@@ -680,5 +747,51 @@ public class CPRScenarioManager : MonoBehaviour
         }
         lastInteractionTime = Time.time;
         return true;
+    }
+
+    private void EnforceCollisionOnly(System.Collections.Generic.List<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable> props)
+    {
+        if (props == null) return;
+        foreach (var prop in props)
+        {
+            if (prop == null) continue;
+
+            // Ensure Filter Component exists
+            var filter = prop.GetComponent<InteractionFilter>();
+            if (filter == null)
+            {
+                filter = prop.gameObject.AddComponent<InteractionFilter>();
+            }
+
+            // Apply to Hover Filters
+            var currentHoverFilters = new System.Collections.Generic.List<IXRHoverFilter>();
+            prop.hoverFilters.GetAll(currentHoverFilters);
+            
+            bool hasHover = false;
+            foreach (var f in currentHoverFilters) 
+            {
+                if (f == (IXRHoverFilter)filter) 
+                { 
+                    hasHover = true; 
+                    break; 
+                }
+            }
+            if (!hasHover) prop.hoverFilters.Add(filter);
+
+            // Apply to Select Filters
+            var currentSelectFilters = new System.Collections.Generic.List<IXRSelectFilter>();
+            prop.selectFilters.GetAll(currentSelectFilters);
+
+            bool hasSelect = false;
+            foreach (var f in currentSelectFilters) 
+            {
+                if (f == (IXRSelectFilter)filter) 
+                { 
+                    hasSelect = true; 
+                    break; 
+                }
+            }
+            if (!hasSelect) prop.selectFilters.Add(filter);
+        }
     }
 }
