@@ -29,7 +29,7 @@ public class QuestScreenReceiver : MonoBehaviour
     private void Start()
     {
         mainThreadContext = SynchronizationContext.Current;
-        if (targetDisplay != null) targetDisplay.color = Color.black; // Start with Black
+        if (targetDisplay != null) targetDisplay.color = new Color(0, 0, 0, targetDisplay.color.a); // Start with Black, preserve alpha
         
         StartCoroutine(WebRTC.Update());
         ConnectToSignalingServer(); 
@@ -48,6 +48,18 @@ public class QuestScreenReceiver : MonoBehaviour
 
     private async void ConnectToSignalingServer()
     {
+        // FIX: Prevent Duplicate Connections
+        if (webSocket != null)
+        {
+            if (webSocket.State == WebSocketState.Open)
+            {
+                Debug.Log("QuestScreenReceiver: Already connected to Signaling Server. Reusing connection.");
+                return;
+            }
+            // If active but not open (e.g. Aborted), dispose it first
+            webSocket.Dispose();
+        }
+
         webSocket = new ClientWebSocket();
         cts = new CancellationTokenSource();
 
@@ -72,13 +84,13 @@ public class QuestScreenReceiver : MonoBehaviour
             }
             await wsConnectTask; // Propagate any connection errors
             
-            mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = Color.yellow; }, null); // Yellow = WS Connected
+            mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = new Color(Color.yellow.r, Color.yellow.g, Color.yellow.b, targetDisplay.color.a); }, null); // Yellow = WS Connected
             
             _ = ReceiveLoop();
         }
         catch (Exception)
         {
-            mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = Color.red; }, null); // Red = WS Failed
+            mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = new Color(Color.red.r, Color.red.g, Color.red.b, targetDisplay.color.a); }, null); // Red = WS Failed
         }
     }
 
@@ -146,14 +158,14 @@ public class QuestScreenReceiver : MonoBehaviour
 
         peerConnection.OnIceConnectionChange = state => {
             if (state == RTCIceConnectionState.Connected || state == RTCIceConnectionState.Completed)
-                 mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = Color.magenta; }, null); // Magenta = ICE Connected
+                 mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = new Color(Color.magenta.r, Color.magenta.g, Color.magenta.b, targetDisplay.color.a); }, null); // Magenta = ICE Connected
         };
 
         peerConnection.OnTrack = e => {
             if (e.Track is VideoStreamTrack videoTrack)
             {
                 // Feedback: Connection Logic OK
-                mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = Color.green; }, null);
+                mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = new Color(Color.green.r, Color.green.g, Color.green.b, targetDisplay.color.a); }, null);
 
                 videoTrack.OnVideoReceived += tex =>
                 {
@@ -161,7 +173,7 @@ public class QuestScreenReceiver : MonoBehaviour
                     mainThreadContext.Post(_ => {
                          if (targetDisplay != null) {
                              targetDisplay.texture = tex;
-                             targetDisplay.color = Color.white; // Restore white for video
+                             targetDisplay.color = new Color(1, 1, 1, targetDisplay.color.a); // Restore white for video, preserve alpha
                          }
                     }, null);
                 };
@@ -170,7 +182,7 @@ public class QuestScreenReceiver : MonoBehaviour
 
         peerConnection.OnIceCandidate = candidate => {
             // Visual feedback: Generating Candidates
-            mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = Color.cyan; }, null); // Cyan = Generating Candidates
+            mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = new Color(Color.cyan.r, Color.cyan.g, Color.cyan.b, targetDisplay.color.a); }, null); // Cyan = Generating Candidates
             SendSignalingMessage(new SignalingMessage { type = "candidate", candidate = candidate.Candidate, sdpMid = candidate.SdpMid, sdpMLineIndex = candidate.SdpMLineIndex });
         };
 

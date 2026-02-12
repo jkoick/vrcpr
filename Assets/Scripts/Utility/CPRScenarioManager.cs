@@ -171,15 +171,21 @@ public class CPRScenarioManager : MonoBehaviour
 
     private void SetCompressionDisplayState(bool active)
     {
-        // 1. Manage Display
+        // 1. Manage Display Visibility via Alpha (Keep GameObject Active for WebSocket)
         if (compressionDisplay != null)
         {
-            compressionDisplay.gameObject.SetActive(active);
+            // Ensure GameObject is active so Update loops run
+            compressionDisplay.gameObject.SetActive(true);
+            
+            // Toggle Alpha
+            Color c = compressionDisplay.color;
+            c.a = active ? 1f : 0f;
+            compressionDisplay.color = c;
         }
         
         // 2. Manage Instructions
         // Text should be HIDDEN only if:
-        // A) We are requesting Active display
+        // A) We are requesting Active display (Alpha 1)
         // B) AND the display actually exists
         // Otherwise, Text should be VISIBLE.
         
@@ -188,7 +194,6 @@ public class CPRScenarioManager : MonoBehaviour
         if (instructionText != null)
         {
              // Fix: Disable the TEXT OBJECT, not the entire Canvas
-             // This ensures that if RawImage is on the same Canvas, it stays visible
              instructionText.gameObject.SetActive(!shouldHideText);
         }
     }

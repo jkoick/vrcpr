@@ -131,6 +131,8 @@ public class SceneControl : MonoBehaviour
     void Start()
     {
         currTime = 0;
+        // Load stored IP
+        itemID = PlayerPrefs.GetString("ServerIP", "");
         InitializeMenuSystem();
         
         // Apply Layer to static UI
@@ -470,7 +472,14 @@ public class SceneControl : MonoBehaviour
                     
                     if (currentInputField != null)
                     {
-                        currentInputField.text = "ws://192.168.1.199:8888"; // Prefilled
+                        if (!string.IsNullOrEmpty(itemID))
+                        {
+                            currentInputField.text = itemID;
+                        }
+                        else
+                        {
+                            currentInputField.text = "ws://192.168.1.199:8888"; // Default
+                        }
                     }
                     
                     RectTransform rect = field.GetComponent<RectTransform>();
@@ -709,6 +718,10 @@ public class SceneControl : MonoBehaviour
              if (currentInputField != null)
              {
                  itemID = currentInputField.text;
+                 // Save to PlayerPrefs
+                 PlayerPrefs.SetString("ServerIP", itemID);
+                 PlayerPrefs.Save();
+                 
                  if (questReceiver != null)
                  {
                      questReceiver.SetServerUrl(itemID);

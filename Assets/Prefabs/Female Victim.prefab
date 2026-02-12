@@ -2233,6 +2233,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c736928de18e44a489f0806e91f4a97c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  acceptAnyCollider: 1
   handTag: PlayerHand
   handLayer:
     serializedVersion: 2
@@ -3804,7 +3805,7 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 86a03d8cdac79406d930c948f1ec0ea0,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.02
+      value: 0.033
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 86a03d8cdac79406d930c948f1ec0ea0,
         type: 3}
@@ -3901,7 +3902,7 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 1
-  m_IsKinematic: 0
+  m_IsKinematic: 1
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
