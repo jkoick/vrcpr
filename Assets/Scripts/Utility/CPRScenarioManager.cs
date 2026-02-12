@@ -675,6 +675,24 @@ public class CPRScenarioManager : MonoBehaviour
         Debug.Log("AED Complete -> Compressions (Display Active)");
     }
 
+    public void ResetScenario()
+    {
+        Debug.Log("CPRScenarioManager: Resetting Scenario State.");
+        currentState = CPRState.None;
+        hasShouted = false;
+        aedOpened = false;
+        padsPlaced = 0;
+        
+        SetCompressionDisplayState(false);
+        UpdateInstruction(""); 
+        
+        // Clear Guides
+        UpdateVisualGuides();
+        
+        // Optional: Reset Props?
+        // UpdatePropInteractivity(); // Might not be needed if props are destroyed/reinstantiated by SceneControl
+    }
+
     public void CompleteScenario()
     {
         currentState = CPRState.None;

@@ -355,6 +355,11 @@ public class SceneControl : MonoBehaviour
             ScenarioManager.Instance.ClearEnvironment();
         }
 
+        if (CPRScenarioManager.Instance != null)
+        {
+            CPRScenarioManager.Instance.ResetScenario();
+        }
+
         // Go back to Language
         currentStep = MenuStep.Language;
         // Reset selections?
