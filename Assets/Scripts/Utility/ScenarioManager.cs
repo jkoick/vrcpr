@@ -70,6 +70,7 @@ public class ScenarioManager : MonoBehaviour
     public GameObject room3Prefab;
     
     // Stored Selections
+    public string selectedManufacturer { get; private set; } // Prestan or Laerdal
     public string selectedPerson { get; private set; }
     public string selectedRoom { get; private set; }
     public string selectedType { get; private set; }
@@ -102,13 +103,10 @@ public class ScenarioManager : MonoBehaviour
 
     // Called by SceneControl
     public void SetType(string type) { selectedType = type; }
+    public void SetManufacturer(string manufacturer) { selectedManufacturer = manufacturer; }
     public void SetPerson(string person) 
     { 
         selectedPerson = person; 
-        if (MarkerScanning.Instance != null)
-        {
-            MarkerScanning.Instance.RefreshMarkers();
-        }
     }
     public void SetRoom(string room) 
     { 
@@ -116,46 +114,38 @@ public class ScenarioManager : MonoBehaviour
         SpawnEnvironmentAtStoredPosition();
     }
 
-    // Used by MarkerScanning (legacy - for backward compatibility)
     public GameObject GetSelectedVictimPrefab()
-    {
-        // Kept for backward compatibility, defaults to adult type 1
-        return GetVictimPrefabForMarker(100);
-    }
-
-    // Returns the appropriate victim prefab based on marker ID and selected gender
-    public GameObject GetVictimPrefabForMarker(int markerId)
     {
         bool isMale = (selectedPerson == "man");
 
-        // Look up the figurine type for this marker ID
-        MarkerMapping mapping = markerMappings.FirstOrDefault(m => m.markerId == markerId);
-
-        if (mapping == null)
+        if (selectedManufacturer == "prestan") // Adult Type 1
         {
-            Debug.LogWarning($"No mapping found for marker ID {markerId}. Add it to markerMappings in ScenarioManager.");
-            return null;
+            return isMale ? adultMalePrefab : adultFemalePrefab;
         }
-
-        // Return the appropriate prefab based on figurine type and gender
-        switch (mapping.figurineType)
+        else if (selectedManufacturer == "laerdal")
         {
-            case FigurineType.Adult1:
-                return isMale ? adultMalePrefab : adultFemalePrefab;
-
-            case FigurineType.Adult2:
-                return isMale ? adult2MalePrefab : adult2FemalePrefab;
-
-            case FigurineType.Teen:
-                return isMale ? teenMalePrefab : teenFemalePrefab;
-
-            case FigurineType.Newborn:
-                return isMale ? newbornMalePrefab : newbornFemalePrefab;
-
-            default:
-                Debug.LogWarning($"Unknown figurine type {mapping.figurineType} for marker {markerId}");
-                return null;
+            // For Laerdal: it could be Adult (Adult Type 2), Teen, or Newborn.
+            // The selectedPerson string distinguishes these.
+            if (selectedPerson == "man" || selectedPerson == "woman")
+            {
+                 // Default Laerdal Adult
+                 return isMale ? adult2MalePrefab : adult2FemalePrefab;
+            }
+            else if (selectedPerson == "teenager_male" || selectedPerson == "teenager_female")
+            {
+                 bool isTeenMale = selectedPerson == "teenager_male";
+                 return isTeenMale ? teenMalePrefab : teenFemalePrefab;
+            }
+            else if (selectedPerson == "newborn_male" || selectedPerson == "newborn_female")
+            {
+                 bool isNewbornMale = selectedPerson == "newborn_male";
+                 return isNewbornMale ? newbornMalePrefab : newbornFemalePrefab;
+            }
         }
+        
+        Debug.LogWarning($"ScenarioManager: Unknown or incomplete selection for prefab. Manufacturer: {selectedManufacturer}, Person: {selectedPerson}");
+        // Fallback
+        return adultMalePrefab; 
     }
 
     // Environment Instance Management

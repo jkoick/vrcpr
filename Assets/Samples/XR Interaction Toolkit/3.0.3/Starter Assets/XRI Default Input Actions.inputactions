@@ -391,7 +391,7 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "Aim Flags",
+                    "name": "Meta Aim Flags",
                     "type": "Value",
                     "id": "f98e71db-49b4-4882-8991-a0e386733e87",
                     "expectedControlType": "Integer",
@@ -467,7 +467,7 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "First",
+                    "name": "first",
                     "id": "afdcfbff-e241-4fdd-a6d1-23b0bf273360",
                     "path": "<XRController>{LeftHand}/pointerRotation",
                     "interactions": "",
@@ -478,7 +478,7 @@
                     "isPartOfComposite": true
                 },
                 {
-                    "name": "Second",
+                    "name": "second",
                     "id": "ed03d944-4c09-4c38-8b68-5c844e18ca7c",
                     "path": "<XRController>{LeftHand}/deviceRotation",
                     "interactions": "",
@@ -489,7 +489,7 @@
                     "isPartOfComposite": true
                 },
                 {
-                    "name": "Third",
+                    "name": "third",
                     "id": "c98fc8c8-7fc6-4909-89b6-c5b7568e7275",
                     "path": "<XRHandDevice>{LeftHand}/deviceRotation",
                     "interactions": "",
@@ -511,7 +511,7 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "First",
+                    "name": "first",
                     "id": "abf752ec-feee-4d51-b530-f0870f48acc9",
                     "path": "<XRController>{LeftHand}/pointerPosition",
                     "interactions": "",
@@ -533,7 +533,7 @@
                     "isPartOfComposite": true
                 },
                 {
-                    "name": "Third",
+                    "name": "third",
                     "id": "ae101942-9eaa-4c53-a388-cafc3fd89bdf",
                     "path": "<XRHandDevice>{LeftHand}/devicePosition",
                     "interactions": "",
@@ -578,8 +578,8 @@
                 },
                 {
                     "name": "",
-                    "id": "eab98a64-acd6-457d-93d3-e326b6ff2a76",
-                    "path": "<PicoAimHand>{LeftHand}/devicePosition",
+                    "id": "28df8d2f-b563-4377-bd11-6c8932ee591c",
+                    "path": "<MetaAimHand>{LeftHand}/devicePosition",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -589,8 +589,41 @@
                 },
                 {
                     "name": "",
-                    "id": "01b2ae27-7875-4fcf-a9cc-7e81a9c8005f",
-                    "path": "<PicoAimHand>{LeftHand}/deviceRotation",
+                    "id": "8ee39b25-fde6-4195-bc6e-68caadef9183",
+                    "path": "<HandInteraction>{LeftHand}/pointer/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Position",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ec4a1046-3843-445d-8ad4-a769823faa86",
+                    "path": "<HandInteractionPoses>{LeftHand}/pointer/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Position",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d29757d4-ec35-4477-8a26-1d14acd14ba9",
+                    "path": "<HoloLensHand>{LeftHand}/pointer/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Position",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2623b909-75bd-40da-97bd-ae1ecfb0a89b",
+                    "path": "<MetaAimHand>{LeftHand}/deviceRotation",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -600,36 +633,168 @@
                 },
                 {
                     "name": "",
-                    "id": "f7a37505-52bd-4a96-8f88-c761a62a71e7",
+                    "id": "c3ff2c3c-d1ef-40c9-8777-72ee03df3ff3",
+                    "path": "<HandInteraction>{LeftHand}/pointer/rotation",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Rotation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "68633061-addf-447b-969e-06249302eaad",
+                    "path": "<HandInteractionPoses>{LeftHand}/pointer/rotation",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Rotation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4848899c-8c90-455a-a915-6422290f501b",
+                    "path": "<HoloLensHand>{LeftHand}/pointer/rotation",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Rotation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "Vector 3 Fallback",
+                    "id": "aff6849b-544f-473c-9d7e-da40488aa6ab",
+                    "path": "Vector3Fallback",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Pinch Position",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "first",
+                    "id": "e62f5918-8922-4a59-ae42-179b1fde0d29",
                     "path": "<XRHandDevice>{LeftHand}/pinchPosition",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Pinch Position",
                     "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "second",
+                    "id": "1e9cdc2b-24e6-4624-9bd8-02c7dcf68fb4",
+                    "path": "<HandInteraction>{LeftHand}/pinchPose/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Pinch Position",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "third",
+                    "id": "0adea6d4-f14c-4243-8217-dd63b6529bcc",
+                    "path": "<HandInteractionPoses>{LeftHand}/pinchPose/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Pinch Position",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Vector 3 Fallback",
+                    "id": "2ef93166-d4e5-471d-8321-71e7cdec9220",
+                    "path": "Vector3Fallback",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Poke Position",
+                    "isComposite": true,
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "",
-                    "id": "017a01a2-6e1a-4b39-9b5e-e115d5d2dd6a",
+                    "name": "first",
+                    "id": "55020194-7022-4059-8424-8ecc0de92c13",
                     "path": "<XRHandDevice>{LeftHand}/pokePosition",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Poke Position",
                     "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "second",
+                    "id": "9a8820cc-2172-4641-9fae-0c416b2649e2",
+                    "path": "<HandInteraction>{LeftHand}/pokePose/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Poke Position",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "third",
+                    "id": "ef0a4717-47f8-47a3-8dae-fd0cba366115",
+                    "path": "<HandInteractionPoses>{LeftHand}/pokePose/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Poke Position",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Quaternion Fallback",
+                    "id": "892e5765-05a7-460a-942c-32e8a36bd441",
+                    "path": "QuaternionFallback",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Poke Rotation",
+                    "isComposite": true,
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "",
-                    "id": "3ab4651e-837c-4352-9055-6671517f1917",
+                    "name": "first",
+                    "id": "5f5fb46a-effc-4105-bb74-d30dc9cd1f43",
                     "path": "<XRHandDevice>{LeftHand}/pokeRotation",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Poke Rotation",
                     "isComposite": false,
-                    "isPartOfComposite": false
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "second",
+                    "id": "8fba8372-e2dd-4a31-8048-45d49484323e",
+                    "path": "<HandInteraction>{LeftHand}/pokePose/rotation",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Poke Rotation",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "third",
+                    "id": "8c1d4e9b-88f5-4966-a6e4-0f22f7bb896d",
+                    "path": "<HandInteractionPoses>{LeftHand}/pokePose/rotation",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Poke Rotation",
+                    "isComposite": false,
+                    "isPartOfComposite": true
                 },
                 {
                     "name": "",
@@ -660,18 +825,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Aim Flags",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "bd42bd56-f90c-49c1-a4f9-3aede639b683",
-                    "path": "<PicoAimHand>{LeftHand}/aimFlags",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Aim Flags",
+                    "action": "Meta Aim Flags",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -736,7 +890,7 @@
                     "name": "Activate",
                     "type": "Button",
                     "id": "0c0991c5-d329-4afc-8892-1076b440477c",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
@@ -754,7 +908,7 @@
                     "name": "UI Press",
                     "type": "Button",
                     "id": "7e1eced7-c774-4fe5-be8f-d8711f646d9e",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
@@ -821,15 +975,6 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
-                },
-                {
-                    "name": "New action",
-                    "type": "Button",
-                    "id": "4923dacc-d608-4e6e-ba36-c0bdf0682a55",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -857,8 +1002,30 @@
                 },
                 {
                     "name": "",
-                    "id": "bceae685-a0bc-4a67-a365-ff58406927bf",
-                    "path": "<PicoAimHand>{LeftHand}/indexPressed",
+                    "id": "3bbf9f24-2edd-41b9-8456-683298f1e58c",
+                    "path": "<HandInteraction>{LeftHand}/graspFirm",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Select",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a86585c7-1d41-40e2-a7ca-bb76cca5c32a",
+                    "path": "<HandInteraction>{LeftHand}/pinchTouched",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Select",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ebab6345-d4f7-4a42-94b3-12d4464de218",
+                    "path": "<HoloLensHand>{LeftHand}/squeezePressed",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -890,8 +1057,30 @@
                 },
                 {
                     "name": "",
-                    "id": "c41d757d-b0de-42e8-b400-1abd59a76b2e",
-                    "path": "<PicoAimHand>{LeftHand}/pinchStrengthIndex",
+                    "id": "2a4b758a-252a-484c-9a26-438954189c08",
+                    "path": "<HandInteraction>{LeftHand}/graspValue",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Select Value",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "bc272ed6-7655-4292-9c21-e5b87bec4350",
+                    "path": "<HandInteraction>{LeftHand}/pinchValue",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Select Value",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a8d99ae3-e736-4370-ad5e-9fa45cb7a1be",
+                    "path": "<HoloLensHand>{LeftHand}/squeeze",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -945,8 +1134,19 @@
                 },
                 {
                     "name": "",
-                    "id": "af66169a-fca8-4953-928a-d0936fce628f",
-                    "path": "<PicoAimHand>{LeftHand}/indexPressed",
+                    "id": "fc8b2287-429e-4be4-a34b-cca7c50eeb52",
+                    "path": "<HandInteraction>{LeftHand}/pointerActivated",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "UI Press",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ca931b95-39e0-4db1-9887-f5a5f68298d4",
+                    "path": "<HoloLensHand>{LeftHand}/selectPressed",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -978,8 +1178,19 @@
                 },
                 {
                     "name": "",
-                    "id": "da51b2fb-6e5f-474b-8e6d-f68d6ea78358",
-                    "path": "<PicoAimHand>{LeftHand}/pinchStrengthIndex",
+                    "id": "c4c2fc93-75fe-4910-95ca-6b1cc163a48a",
+                    "path": "<HandInteraction>{LeftHand}/pointerActivateValue",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "UI Press Value",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c7b5ae56-e532-43a3-a053-8d66df507df1",
+                    "path": "<HoloLensHand>{LeftHand}/select",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1050,17 +1261,6 @@
                     "processors": "ScaleVector2(x=0),StickDeadzone",
                     "groups": "",
                     "action": "Translate Manipulation",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "430bb10b-4450-4808-91ab-ed8bb56cdec5",
-                    "path": "",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "New action",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
@@ -1208,27 +1408,9 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "HandPosition",
-                    "type": "Value",
-                    "id": "f4e07f03-60bb-433d-a14d-916e13f19d4f",
-                    "expectedControlType": "Vector3",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": true
-                },
-                {
                     "name": "Rotation",
                     "type": "Value",
                     "id": "ee6bf5bf-bb0a-4a50-8327-cb654b19e298",
-                    "expectedControlType": "Quaternion",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": true
-                },
-                {
-                    "name": "HandRotation",
-                    "type": "Value",
-                    "id": "c456b7f1-f439-4b11-95e1-c35f39ca83b3",
                     "expectedControlType": "Quaternion",
                     "processors": "",
                     "interactions": "",
@@ -1247,15 +1429,6 @@
                     "name": "Tracking State",
                     "type": "Value",
                     "id": "167ea203-5bfb-4d74-bde9-8026b7483102",
-                    "expectedControlType": "Integer",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": true
-                },
-                {
-                    "name": "HandTracking State",
-                    "type": "Value",
-                    "id": "74078704-b1dc-4f74-8010-7f6f6404c14d",
                     "expectedControlType": "Integer",
                     "processors": "",
                     "interactions": "",
@@ -1289,7 +1462,7 @@
                     "initialStateCheck": true
                 },
                 {
-                    "name": "Aim Flags",
+                    "name": "Meta Aim Flags",
                     "type": "Value",
                     "id": "93a75a21-033e-440c-9954-ff264afb2db9",
                     "expectedControlType": "Integer",
@@ -1365,7 +1538,7 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "First",
+                    "name": "first",
                     "id": "3722d501-eb80-4f61-9361-08a5ea7a1394",
                     "path": "<XRController>{RightHand}/pointerRotation",
                     "interactions": "",
@@ -1387,35 +1560,13 @@
                     "isPartOfComposite": true
                 },
                 {
-                    "name": "Third",
+                    "name": "third",
                     "id": "b9ecb60d-341e-47cf-b50a-41d5815af8b0",
                     "path": "<XRHandDevice>{RightHand}/deviceRotation",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Rotation",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "Quaternion Fallback",
-                    "id": "ad60a81f-b81d-4dcc-92ba-a5386dbb17b5",
-                    "path": "QuaternionFallback",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "HandRotation",
-                    "isComposite": true,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "First",
-                    "id": "d8a86dec-e226-4009-97b4-e48d0c12818f",
-                    "path": "<XRHandDevice>{RightHand}/deviceRotation",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "HandRotation",
                     "isComposite": false,
                     "isPartOfComposite": true
                 },
@@ -1431,7 +1582,7 @@
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "First",
+                    "name": "first",
                     "id": "9717e367-64a4-440a-9974-1e641d753eb2",
                     "path": "<XRController>{RightHand}/pointerPosition",
                     "interactions": "",
@@ -1453,35 +1604,13 @@
                     "isPartOfComposite": true
                 },
                 {
-                    "name": "Third",
+                    "name": "third",
                     "id": "3ef0a781-60c5-48bc-a584-f95553f8ae0a",
                     "path": "<XRHandDevice>{RightHand}/devicePosition",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Position",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "Vector 3 Fallback",
-                    "id": "8c4dbc96-2e6b-436f-8857-e0e2ac430d29",
-                    "path": "Vector3Fallback",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "HandPosition",
-                    "isComposite": true,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "First",
-                    "id": "616947d8-5ffc-4934-908d-635ec529eb69",
-                    "path": "<XRHandDevice>{RightHand}/devicePosition",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "HandPosition",
                     "isComposite": false,
                     "isPartOfComposite": true
                 },
@@ -1520,19 +1649,8 @@
                 },
                 {
                     "name": "",
-                    "id": "e32968dc-4ef2-44b9-9572-ce3d5f69e9e7",
-                    "path": "<XRHandDevice>{RightHand}/trackingState",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "HandTracking State",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "42c783dd-cbbf-4bd3-9e11-acd0ba7ad360",
-                    "path": "<PicoAimHand>{RightHand}/devicePosition",
+                    "id": "dd822fc8-c655-4a4d-87d0-9575760b6dca",
+                    "path": "<MetaAimHand>{RightHand}/devicePosition",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1542,8 +1660,41 @@
                 },
                 {
                     "name": "",
-                    "id": "075cd561-f28e-41c3-b558-9c2933933bea",
-                    "path": "<PicoAimHand>{RightHand}/deviceRotation",
+                    "id": "e60d7767-705f-4af2-ae42-f135e6580630",
+                    "path": "<HandInteraction>{RightHand}/pointer/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Position",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d34dafcf-a3a4-4511-a73f-1ecbfd6099c8",
+                    "path": "<HandInteractionPoses>{RightHand}/pointer/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Position",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "720d5e83-6877-4504-9b4a-aa550c2593af",
+                    "path": "<HoloLensHand>{RightHand}/pointer/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Position",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2bb1158a-2d78-446b-9351-6f9b3f1364cb",
+                    "path": "<MetaAimHand>{RightHand}/deviceRotation",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1553,36 +1704,168 @@
                 },
                 {
                     "name": "",
-                    "id": "21413a94-0048-4112-b433-a770f183f592",
+                    "id": "256fbef4-95a6-4127-ac3e-6a259b640666",
+                    "path": "<HandInteraction>{RightHand}/pointer/rotation",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Rotation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d46291b9-775e-457b-a909-649a301d55c3",
+                    "path": "<HandInteractionPoses>{RightHand}/pointer/rotation",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Rotation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2fac2635-e015-4fb7-9578-34b85a5d5797",
+                    "path": "<HoloLensHand>{RightHand}/pointer/rotation",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Rotation",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "Vector 3 Fallback",
+                    "id": "0323576b-ec88-4459-a791-4afeada3f7c8",
+                    "path": "Vector3Fallback",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Pinch Position",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "first",
+                    "id": "0bdf98f1-d1a8-443f-805e-9718b34fc6ea",
                     "path": "<XRHandDevice>{RightHand}/pinchPosition",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Pinch Position",
                     "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "second",
+                    "id": "0bd62ec6-1259-40f6-aa0a-71b82a790764",
+                    "path": "<HandInteraction>{RightHand}/pinchPose/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Pinch Position",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "third",
+                    "id": "7271c456-534a-4e51-9835-1ebd589a938e",
+                    "path": "<HandInteractionPoses>{RightHand}/pinchPose/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Pinch Position",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Vector 3 Fallback",
+                    "id": "5724159b-b0ee-4458-b567-63874ee6e24a",
+                    "path": "Vector3Fallback",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Poke Position",
+                    "isComposite": true,
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "",
-                    "id": "5e847fad-7431-4e48-883a-d489fca4ce0d",
+                    "name": "first",
+                    "id": "3f5ff135-3cfa-48b6-a35c-aa52badc1d6e",
                     "path": "<XRHandDevice>{RightHand}/pokePosition",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Poke Position",
                     "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "second",
+                    "id": "c46e492c-1618-4d10-8c99-3079cf9deda6",
+                    "path": "<HandInteraction>{RightHand}/pokePose/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Poke Position",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "third",
+                    "id": "34b9f870-767e-422c-b558-0708567a1a5d",
+                    "path": "<HandInteractionPoses>{RightHand}/pokePose/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Poke Position",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Quaternion Fallback",
+                    "id": "74a5f1ad-f8ed-42cf-aff3-eb911325ca7d",
+                    "path": "QuaternionFallback",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Poke Rotation",
+                    "isComposite": true,
                     "isPartOfComposite": false
                 },
                 {
-                    "name": "",
-                    "id": "99b19b88-e2ad-4670-91ee-1f55f6c34a69",
+                    "name": "first",
+                    "id": "595c1ccb-9c05-411a-a2fd-e892ca0c9091",
                     "path": "<XRHandDevice>{RightHand}/pokeRotation",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Poke Rotation",
                     "isComposite": false,
-                    "isPartOfComposite": false
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "second",
+                    "id": "d7ce6129-ec94-4757-9595-aaf1032cae86",
+                    "path": "<HandInteraction>{RightHand}/pokePose/rotation",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Poke Rotation",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "third",
+                    "id": "0e7b9607-caf5-46cc-adb9-2a1500c718a4",
+                    "path": "<HandInteractionPoses>{RightHand}/pokePose/rotation",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Poke Rotation",
+                    "isComposite": false,
+                    "isPartOfComposite": true
                 },
                 {
                     "name": "",
@@ -1608,23 +1891,12 @@
                 },
                 {
                     "name": "",
-                    "id": "221ca4b9-d5ab-45e1-bd63-e47d5f65ae37",
-                    "path": "<PicoAimHand>{RightHand}/aimFlags",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Aim Flags",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "5469d4d1-9645-4397-a596-d74f876eafc2",
                     "path": "<MetaAimHand>{RightHand}/aimFlags",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Aim Flags",
+                    "action": "Meta Aim Flags",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -1689,7 +1961,7 @@
                     "name": "Activate",
                     "type": "Button",
                     "id": "41976d89-60de-4deb-bff9-16b4af96b290",
-                    "expectedControlType": "",
+                    "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
@@ -1707,7 +1979,7 @@
                     "name": "UI Press",
                     "type": "Button",
                     "id": "65174b45-c2ee-4f90-93bb-fb4084eaaab3",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
@@ -1761,7 +2033,7 @@
                     "name": "Scale Toggle",
                     "type": "Button",
                     "id": "5ad73d15-99a4-4bce-a76f-f49815602416",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
@@ -1774,15 +2046,6 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
-                },
-                {
-                    "name": "PrimaryButton",
-                    "type": "Button",
-                    "id": "cf8ab4c6-b3a6-40b0-94df-04a29e7e28da",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -1810,8 +2073,30 @@
                 },
                 {
                     "name": "",
-                    "id": "da4cba00-de30-4368-a112-3b797475d819",
-                    "path": "<PicoAimHand>{RightHand}/indexPressed",
+                    "id": "1fe3ab58-51f3-4274-995c-176ac72d9610",
+                    "path": "<HandInteraction>{RightHand}/graspFirm",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Select",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f6083118-4e38-45a2-afaf-52fa60444f78",
+                    "path": "<HandInteraction>{RightHand}/pinchTouched",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Select",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "82f232f1-6246-4d1e-aacc-a7ccc16c76d9",
+                    "path": "<HoloLensHand>{RightHand}/squeezePressed",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1843,8 +2128,30 @@
                 },
                 {
                     "name": "",
-                    "id": "e8e32473-c260-4f98-ae2b-d3fd647dcff6",
-                    "path": "<PicoAimHand>{RightHand}/pinchStrengthIndex",
+                    "id": "e8d22d4b-ac0c-452b-9f5e-247f94754302",
+                    "path": "<HandInteraction>{RightHand}/graspValue",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Select Value",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c850e784-816f-4df7-8759-a725cb4a84bf",
+                    "path": "<HandInteraction>{RightHand}/pinchValue",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Select Value",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e890a130-d436-4b52-a092-bff81d18bfb7",
+                    "path": "<HoloLensHand>{RightHand}/squeeze",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1898,8 +2205,19 @@
                 },
                 {
                     "name": "",
-                    "id": "837aac59-785d-4ced-b6cf-81516b1bf299",
-                    "path": "<PicoAimHand>{RightHand}/indexPressed",
+                    "id": "7ae41e93-9c2b-4d15-8387-0eddbc823053",
+                    "path": "<HandInteraction>{RightHand}/pointerActivated",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "UI Press",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f8a900c7-8116-4f44-9d24-8f19caf07108",
+                    "path": "<HoloLensHand>{RightHand}/selectPressed",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1931,8 +2249,19 @@
                 },
                 {
                     "name": "",
-                    "id": "4451c7d5-5d2a-4b6a-a47a-5c2e896c1f69",
-                    "path": "<PicoAimHand>{RightHand}/pinchStrengthIndex",
+                    "id": "4bfac4d7-1bce-4fa7-a6b1-00eb7e5f346e",
+                    "path": "<HandInteraction>{RightHand}/pointerActivateValue",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "UI Press Value",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e2fbf204-5031-483f-beaa-abf05113dbc7",
+                    "path": "<HoloLensHand>{RightHand}/select",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -2005,17 +2334,6 @@
                     "action": "Translate Manipulation",
                     "isComposite": false,
                     "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "77a2c4dd-154d-400a-926e-bd2b4e5c12b6",
-                    "path": "<XRController>{RightHand}/{PrimaryButton}",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "PrimaryButton",
-                    "isComposite": false,
-                    "isPartOfComposite": false
                 }
             ]
         },
@@ -2036,7 +2354,7 @@
                     "name": "Teleport Mode Cancel",
                     "type": "Button",
                     "id": "d587b60c-39a0-4365-8075-477ce484ba0f",
-                    "expectedControlType": "",
+                    "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
@@ -2219,15 +2537,6 @@
                     "type": "PassThrough",
                     "id": "533aeb95-18b2-4a83-a69d-f6e0be72ff8a",
                     "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "SceneMenuButton",
-                    "type": "Button",
-                    "id": "c2839a23-ad8f-43eb-9f7d-c49a7b1f2771",
-                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
@@ -2618,28 +2927,6 @@
                     "action": "Click",
                     "isComposite": false,
                     "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "28860441-476d-45b4-b8f7-f394ee2ff617",
-                    "path": "<XRController>{RightHand}/{PrimaryButton}",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "SceneMenuButton",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "8221be96-96ca-4dff-a402-ff5fe68a3ed6",
-                    "path": "<XRController>{LeftHand}/{PrimaryButton}",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "SceneMenuButton",
-                    "isComposite": false,
-                    "isPartOfComposite": false
                 }
             ]
         },
@@ -3024,6 +3311,74 @@
                     "action": "Spawn Object",
                     "isComposite": false,
                     "isPartOfComposite": true
+                }
+            ]
+        },
+        {
+            "name": "PICOXR",
+            "id": "85d3c4d0-9fa9-4205-9c5e-e703c6809513",
+            "actions": [
+                {
+                    "name": "RightPrimaryMenu",
+                    "type": "Button",
+                    "id": "2bc62524-9715-4221-9b4e-6af56910bca5",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "LeftPrimaryDeleteLast",
+                    "type": "Button",
+                    "id": "6461d4a9-4fa3-4a34-8b60-33b7a06d76c1",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "LeftGripAnchor",
+                    "type": "Button",
+                    "id": "70a53d47-0d65-4007-a606-bf7cbc664226",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "bec2252f-f819-482e-ad86-e58ca362854a",
+                    "path": "<PXR_Controller>{RightHand}/primaryButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "RightPrimaryMenu",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d006aca6-fc10-42fd-b625-de26b6b657f6",
+                    "path": "<PXR_Controller>{LeftHand}/primaryButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "LeftPrimaryDeleteLast",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "dfcb960a-0e65-4d35-b4cc-86883ee57ad0",
+                    "path": "<PXR_Controller>{LeftHand}/gripPressed",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "LeftGripAnchor",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         }

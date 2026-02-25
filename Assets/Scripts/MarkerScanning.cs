@@ -207,7 +207,7 @@ public class MarkerScanning : MonoBehaviour
             return null;
         }
 
-        GameObject prefab = ScenarioManager.Instance.GetVictimPrefabForMarker(markerId);
+        GameObject prefab = ScenarioManager.Instance.GetSelectedVictimPrefab();
 
         if (prefab == null)
         {

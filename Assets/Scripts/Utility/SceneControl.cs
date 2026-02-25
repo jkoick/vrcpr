@@ -29,9 +29,8 @@ public class SceneControl : MonoBehaviour
     [SerializeField]
     [Tooltip("Animator of the menu scene selector")]
     private Animator menuAnim;
-    [SerializeField]
-    [Tooltip("Button Action Reference")]
-    private InputActionReference sceneMenuButton;
+    // sceneMenuButton is now handled manually to avoid Input System conflicts
+    private InputAction localMenuAction;
     [SerializeField]
     [Tooltip("")]
     private GameObject sceneMenuObject;
@@ -62,12 +61,13 @@ public class SceneControl : MonoBehaviour
     private QuestScreenReceiver questReceiver; // Added reference
 
     // Workflow State
-    public enum MenuStep { Language, EnterServerIP, ScanMarker, Type, Person, Room, Mode, Completed } // Reordered
+    public enum MenuStep { Language, EnterServerIP, Manufacturer, Type, Person, Room, Mode, Completed } // Reordered
     private MenuStep currentStep = MenuStep.Language; // Start with Language
     
     private string selectedMode = "start"; 
 
 
+    private string selectedManufacturer;
     private string selectedType;
     private string selectedRoom;
     private string selectedPerson;
@@ -107,9 +107,14 @@ public class SceneControl : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        // Check if action is assigned
-        if (sceneMenuButton != null && sceneMenuButton.action != null)
-             sceneMenuButton.action.started += OnPrimaryPressed;
+        
+        // Use manual binding to ensure it isn't overriden by other map changes
+        localMenuAction = new InputAction("RightPrimaryMenu", InputActionType.Button, "<XRController>{RightHand}/{PrimaryButton}");
+        // Also bind to fallback PXR generic path just in case
+        localMenuAction.AddBinding("<PXR_Controller>{RightHand}/primaryButton");
+        
+        localMenuAction.started += OnPrimaryPressed;
+        localMenuAction.Enable();
              
         player = Camera.main.transform;
         
@@ -157,8 +162,13 @@ public class SceneControl : MonoBehaviour
     
     private void OnDestroy()
     {
-        if (sceneMenuButton != null && sceneMenuButton.action != null)
-            sceneMenuButton.action.started -= OnPrimaryPressed;
+        if (localMenuAction != null)
+        {
+            localMenuAction.started -= OnPrimaryPressed;
+            localMenuAction.Disable();
+            localMenuAction.Dispose();
+            localMenuAction = null;
+        }
     }
 
     private void Update()
@@ -169,15 +179,10 @@ public class SceneControl : MonoBehaviour
         }
 
         // AR Gating Logic
-        if (currentStep == MenuStep.ScanMarker && nextButton != null)
+        if (currentStep == MenuStep.Manufacturer && nextButton != null)
         {
-            bool hasMarkers = MarkerScanning.Instance != null && MarkerScanning.Instance.HasMarkers;
-            var btn = nextButton.GetComponent<UnityEngine.UI.Button>();
-            if (btn != null && btn.interactable != hasMarkers)
-            {
-                btn.interactable = hasMarkers;
-                // Optional: Update text to "Next" if scanned?
-            }
+            // Scanning logic removed, default Next button logic applies.
+            // Ensure nextButton interactability is correctly managed in OnOptionSelected
         }
         
         // Lazy Follow Logic
@@ -528,25 +533,16 @@ public class SceneControl : MonoBehaviour
                 }
                 return; 
 
-            case MenuStep.ScanMarker:
-                // ENABLE PASSTHROUGH via XRModeManager
-                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("ar");
+            case MenuStep.Manufacturer:
+                // No Passthrough needed
+                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("vr");
 
-                title = GetTrans("instr_scan_marker"); 
-                // Show instruction text instead of buttons?
-                // Or use a 'dummy' button to show status "Scanning..."
-                options.Add(new KeyValuePair<string, string>(GetTrans("instr_scan_marker") + "...", "")); 
-                // Start Scanning Logic
-                if (MarkerScanning.Instance != null)
-                {
-                    MarkerScanning.Instance.StartScanning();
-                }
+                title = GetTrans("title_manufacturer") != "title_manufacturer" ? GetTrans("title_manufacturer") : "Manufacturer";
+                options.Add(new KeyValuePair<string, string>("Prestan", "prestan"));
+                options.Add(new KeyValuePair<string, string>("Laerdal", "laerdal"));
                 break;
 
             case MenuStep.Type:
-                // DISABLE PASSTHROUGH
-                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("vr");
-
                 title = GetTrans("title_type");
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_kpr"), "kpr"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_aed"), "aed"));
@@ -556,6 +552,18 @@ public class SceneControl : MonoBehaviour
                 title = GetTrans("title_person");
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_man"), "man"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_woman"), "woman"));
+                
+                if (selectedManufacturer == "laerdal")
+                {
+                    string teenagerKey = GetTrans("opt_teenager") != "opt_teenager" ? GetTrans("opt_teenager") : "Teenager";
+                    string newbornKey = GetTrans("opt_newborn") != "opt_newborn" ? GetTrans("opt_newborn") : "Newborn";
+
+                    // For extended models, adding variations. Assuming scenario manager supports them via explicit IDs.
+                    options.Add(new KeyValuePair<string, string>(teenagerKey + " (Male)", "teenager_male"));
+                    options.Add(new KeyValuePair<string, string>(teenagerKey + " (Female)", "teenager_female"));
+                    options.Add(new KeyValuePair<string, string>(newbornKey + " (Male)", "newborn_male"));
+                    options.Add(new KeyValuePair<string, string>(newbornKey + " (Female)", "newborn_female"));
+                }
                 break;
 
             case MenuStep.Room:
@@ -606,7 +614,7 @@ public class SceneControl : MonoBehaviour
         // Create Buttons
         foreach (var option in options)
         {
-            CreateButton(option.Key, option.Value, step == MenuStep.Completed || step == MenuStep.ScanMarker); // ScanMarker items also non-interactive
+            CreateButton(option.Key, option.Value, step == MenuStep.Completed); 
         }
     }
 
@@ -706,7 +714,8 @@ public class SceneControl : MonoBehaviour
         }
         else if (ScenarioManager.Instance != null)
         {
-            if (currentStep == MenuStep.Type) ScenarioManager.Instance.SetType(value);
+            if (currentStep == MenuStep.Manufacturer) ScenarioManager.Instance.SetManufacturer(value);
+            else if (currentStep == MenuStep.Type) ScenarioManager.Instance.SetType(value);
             else if (currentStep == MenuStep.Person) ScenarioManager.Instance.SetPerson(value);
             else if (currentStep == MenuStep.Room) ScenarioManager.Instance.SetRoom(value);
         }
@@ -765,14 +774,13 @@ public class SceneControl : MonoBehaviour
                      Debug.LogWarning("SceneControl: QuestScreenReceiver not assigned!");
                  }
              }
-             currentStep = MenuStep.ScanMarker;
+             currentStep = MenuStep.Manufacturer;
              ShowStep(currentStep);
              return;
         }
 
-        if (currentStep == MenuStep.ScanMarker)
+        if (currentStep == MenuStep.Manufacturer)
         {
-             if (MarkerScanning.Instance != null) MarkerScanning.Instance.StopScanning();
              currentStep = MenuStep.Type;
              ShowStep(currentStep);
              return;
@@ -819,16 +827,10 @@ public class SceneControl : MonoBehaviour
         switch (currentStep)
         {
             case MenuStep.Type:
-                currentStep = MenuStep.ScanMarker;
-                // Note: Re-entering scan step will restart scanning automatically via ShowStep
+                currentStep = MenuStep.Manufacturer;
                 ShowStep(currentStep);
                 break;
-            case MenuStep.ScanMarker:
-                // Stop scanning if going back?
-                if (MarkerScanning.Instance != null) MarkerScanning.Instance.StopScanning();
-                // Disable Passthrough
-                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("vr");
-                
+            case MenuStep.Manufacturer:
                 currentStep = MenuStep.EnterServerIP;
                 ShowStep(currentStep);
                 break;
@@ -858,7 +860,7 @@ public class SceneControl : MonoBehaviour
 
     private void CompleteWorkflow()
     {
-        string result = $"Completed: Mode={selectedMode}, Type={selectedType}, Room={selectedRoom}, Person={selectedPerson}";
+        string result = $"Completed: Mode={selectedMode}, Type={selectedType}, Manufacturer={selectedManufacturer}, Person={selectedPerson}, Room={selectedRoom}";
         Debug.Log(result);
         if (currentSceneTextUi != null)
             currentSceneTextUi.text = result;

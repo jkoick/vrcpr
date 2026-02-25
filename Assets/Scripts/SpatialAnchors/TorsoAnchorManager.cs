@@ -12,8 +12,7 @@ public class TorsoAnchorManager : MonoBehaviour
     private GameObject anchorPreview; // Shown on the left controller while hovering
     [SerializeField]
     private GameObject anchorPrefab; // The visual pivot guide dropped on the ground
-    [SerializeField]
-    private GameObject torsoPrefab; // The scaled cube / character model acting as the torso
+    // torsoPrefab removed in favor of ScenarioManager selection
 
     // Input actions created at runtime with hardcoded PICO bindings
     private InputAction placeAction;
@@ -205,18 +204,31 @@ public class TorsoAnchorManager : MonoBehaviour
         GameObject anchorVisual = Instantiate(prefab, spawnPosition, initialRotation);
         Debug.Log($"[TorsoAnchorManager] Placed anchor visual at {spawnPosition}");
         
-        // Instantiate the Torso object (scaled cube)
-        if (torsoPrefab != null)
+        // Instantiate the Torso object (character model) based on selection
+        GameObject selectedPrefab = null;
+        if (ScenarioManager.Instance != null)
         {
-            currentTorso = Instantiate(torsoPrefab, spawnPosition, initialRotation);
+            selectedPrefab = ScenarioManager.Instance.GetSelectedVictimPrefab();
+        }
+
+        if (selectedPrefab != null)
+        {
+            currentTorso = Instantiate(selectedPrefab, spawnPosition, initialRotation);
         }
         else
         {
+            Debug.LogWarning("[TorsoAnchorManager] No selected victim prefab found. Using anchorVisual as torso fallback.");
             currentTorso = anchorVisual;
         }
 
         firstAnchorPoint = currentTorso.transform.position;
         torsoAnchorSequence = 1;
+        
+        // Setup the environment around this anchor point ONLY ON THE FIRST CLICK
+        if (ScenarioManager.Instance != null)
+        {
+            ScenarioManager.Instance.UpdateEnvironmentPosition(spawnPosition);
+        }
         
         if (anchorHandle != UInt64.MinValue)
         {
