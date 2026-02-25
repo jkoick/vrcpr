@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3042780495595639137
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9024435082304742622}
+  - component: {fileID: -8341657002672271145}
+  m_Layer: 0
+  m_Name: TorsoAnchorSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9024435082304742622
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3042780495595639137}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &-8341657002672271145
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3042780495595639137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b583e20fc49248039bf2fa89b1e4b34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  anchorPreview: {fileID: 5554535327174996423, guid: d84f02b542fef0f47a0668809e89db6f,
+    type: 3}
+  anchorPrefab: {fileID: 5554535327174996423, guid: d84f02b542fef0f47a0668809e89db6f,
+    type: 3}
+  torsoPrefab: {fileID: 8718964362338324371, guid: b49488d07436d494384a9183fd82d257,
+    type: 3}
+  placeAnchorAction: {fileID: -8751020654105491011, guid: c348712bda248c246b8c49b3db54643f,
+    type: 3}
+  deleteAnchorAction: {fileID: -7578960376000717747, guid: c348712bda248c246b8c49b3db54643f,
+    type: 3}
+  xrOrigin: {fileID: 0}

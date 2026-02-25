@@ -209,11 +209,24 @@ public class SceneControl : MonoBehaviour
     }
 
     /// <summary>
-    /// When menu button is pressed on left or right controller
+    /// When menu button is pressed on the RIGHT controller only (A button).
+    /// Left primary (X button) is reserved for TorsoAnchorManager delete action.
     /// </summary>
     /// <param name="cb"></param>
     public void OnPrimaryPressed(InputAction.CallbackContext cb)
     {
+        // Filter: only respond to right-hand primary button
+        var control = cb.control;
+        if (control != null && control.device != null)
+        {
+            string devicePath = control.device.path ?? "";
+            // If this came from a left-hand device, ignore it
+            if (devicePath.Contains("Left") || devicePath.Contains("left"))
+            {
+                return;
+            }
+        }
+
         menuOpen = !menuOpen;
         MenuToggle(menuOpen);
     }

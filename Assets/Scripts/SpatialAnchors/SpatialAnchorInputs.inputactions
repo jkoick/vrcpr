@@ -1,0 +1,54 @@
+{
+    "name": "SpatialAnchorInputs",
+    "maps": [
+        {
+            "name": "PICOXR_Anchors",
+            "id": "673f3edc-70fc-40e1-bb38-4b77f482d7ac",
+            "actions": [
+                {
+                    "name": "LeftGripAnchor",
+                    "type": "Button",
+                    "id": "f516d00e-ced0-4221-aab1-6b8c9d1a3c74",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "LeftPrimaryDeleteLast",
+                    "type": "Button",
+                    "id": "97025816-1b4d-4402-9a5c-c76b1f2e21b7",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "d006aca6-fc10-42fd-b625-de26b6b657f6",
+                    "path": "<PXR_Controller>{LeftHand}/primaryButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "LeftPrimaryDeleteLast",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "dfcb960a-0e65-4d35-b4cc-86883ee57ad0",
+                    "path": "<PXR_Controller>{LeftHand}/gripPressed",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "LeftGripAnchor",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
