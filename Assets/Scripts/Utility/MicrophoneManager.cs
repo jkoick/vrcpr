@@ -64,17 +64,34 @@ public class MicrophoneManager : MonoBehaviour
 
         float loudness = GetLoudnessFromMicrophone();
         
-        // VISUAL DEBUG UI
         if (showDebugOnUI && CPRScenarioManager.Instance != null && CPRScenarioManager.Instance.instructionText != null)
         {
              string currentText = CPRScenarioManager.Instance.instructionText.text;
-             // Strip previous debug tag
-             int tagIndex = currentText.IndexOf("\n[Mic:");
+             string t_mic = LocalizationManager.Instance != null ? LocalizationManager.Instance.GetTranslation("report_mic") : "Mic:";
+             if (string.IsNullOrEmpty(t_mic) || t_mic == "report_mic") t_mic = "Mic:";
+
+             // Strip previous debug tag (check against all translations to be safe during language switch)
+             string[] possibleTags = { "\n[Mic:", "\n[Mikrofon:", "\n[Mikrofón:", "\n[Mikro:", $"\n[{t_mic}" };
+             int tagIndex = -1;
+             foreach (var tag in possibleTags)
+             {
+                 tagIndex = currentText.IndexOf(tag);
+                 if (tagIndex != -1) break;
+             }
+             
              if (tagIndex != -1) currentText = currentText.Substring(0, tagIndex);
              
-             // Append new
-             string color = loudness > sensitivity ? "green" : "red";
-             CPRScenarioManager.Instance.instructionText.text = $"{currentText}\n[Mic: <color={color}>{loudness:F3}</color> / {sensitivity}]";
+             // Append new (ONLY if we are on the very first "Shout" step and haven't shouted yet)
+             if (CPRScenarioManager.Instance.CurrentState == CPRScenarioManager.CPRState.ResponseCheck && !CPRScenarioManager.Instance.HasShouted)
+             {
+                 string color = loudness > sensitivity ? "green" : "red";
+                 CPRScenarioManager.Instance.instructionText.text = $"{currentText}\n[{t_mic} <color={color}>{loudness:F3}</color> / {sensitivity}]";
+             }
+             else
+             {
+                 // Ensure the tag remains stripped on further steps
+                 CPRScenarioManager.Instance.instructionText.text = currentText;
+             }
         }
 
         // Logic

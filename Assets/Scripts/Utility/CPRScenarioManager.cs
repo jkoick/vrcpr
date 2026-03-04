@@ -31,6 +31,8 @@ public class CPRScenarioManager : MonoBehaviour
 
     [Header("UI / Feedback")]
     public TMPro.TextMeshProUGUI instructionText;
+    private UnityEngine.UI.Image instructionPanelImage; // BGTextContainer background
+    private static readonly Color PanelVisibleColor = new Color(0.1f, 0.1f, 0.1f, 0.6f);
     private string currentInstructionText; // Cache for late binding
     public AudioSource audioSource;
     public AudioClip stepCompleteSound;
@@ -69,6 +71,14 @@ public class CPRScenarioManager : MonoBehaviour
         {
             Instance = this;
         }
+
+        // Cache the BGTextContainer panel Image (direct parent of the instructions text)
+        if (instructionText != null)
+        {
+            instructionPanelImage = instructionText.GetComponentInParent<UnityEngine.UI.Image>();
+        }
+        // Start hidden — scenario will show it when a step begins
+        SetInstructionPanelVisible(false);
     }
 
     [Header("Scenario Settings")]
@@ -144,12 +154,18 @@ public class CPRScenarioManager : MonoBehaviour
         }
 
         // Link Instruction Text
-        if (this.instructionText == null && refs.instructionText != null)
+        if (refs.instructionText != null)
         {
             this.instructionText = refs.instructionText;
+            // Re-cache the panel image from this new victim's BGTextContainer
+            instructionPanelImage = this.instructionText.GetComponentInParent<UnityEngine.UI.Image>();
         }
 
-        // Always try to restore text (whether static or dynamic)
+        // Panel should start hidden when menu is open or before a scenario step begins
+        bool menuIsOpen = SceneControl.Instance != null && SceneControl.Instance.IsMenuOpen;
+        SetInstructionPanelVisible(!menuIsOpen);
+
+        // Restore cached instruction text if returning to an active scenario
         if (this.instructionText != null && !string.IsNullOrEmpty(currentInstructionText))
         {
              this.instructionText.text = currentInstructionText;
@@ -207,7 +223,7 @@ public class CPRScenarioManager : MonoBehaviour
                 bool isActive = showGuides && (guide.state == currentState);
                 
                 // SPECIAL RULE: ResponseCheck guides (Shoulder Shake) only show AFTER Shout
-                if (guide.state == CPRState.ResponseCheck && !hasShouted)
+                if (guide.state == CPRState.ResponseCheck && !HasShouted)
                 {
                     isActive = false;
                 }
@@ -241,14 +257,28 @@ public class CPRScenarioManager : MonoBehaviour
         
         if (instructionText != null)
         {
-             // Fix: Disable the TEXT OBJECT, not the entire Canvas
-             instructionText.gameObject.SetActive(!shouldHideText);
+            SetInstructionPanelVisible(!shouldHideText);
         }
     }
 
     private void Start()
     {
         UpdatePropInteractivity();
+    }
+
+
+    // Controls both text visibility and the panel background alpha
+    public void SetInstructionPanelVisible(bool visible)
+    {
+        if (instructionText != null)
+            instructionText.gameObject.SetActive(visible);
+        
+        if (instructionPanelImage != null)
+        {
+            Color c = PanelVisibleColor;
+            c.a = visible ? PanelVisibleColor.a : 0f;
+            instructionPanelImage.color = c;
+        }
     }
 
     public void SetScenarioType(string type)
@@ -268,7 +298,7 @@ public class CPRScenarioManager : MonoBehaviour
         SetCompressionDisplayState(false); 
         
         // Strict Sequence: Shout FIRST
-        hasShouted = false; 
+        HasShouted = false; 
  
         aedOpened = false;
 
@@ -450,7 +480,7 @@ public class CPRScenarioManager : MonoBehaviour
         else if (currentState == CPRState.ResponseCheck)
         {
             // Only enable shoulders if we have shouted!
-            if (hasShouted) 
+            if (HasShouted) 
             {
                 SetInteractables(shoulderProps, true);
             }
@@ -459,17 +489,17 @@ public class CPRScenarioManager : MonoBehaviour
 
     // Step 1 -> Step 2 (Unbutton)
     // private bool hasShaken = false; // Removed unused warning
-    private bool hasShouted = false;
+    public bool HasShouted { get; private set; } = false;
 
     public void RegisterShout()
     {
         if (currentState != CPRState.ResponseCheck) return;
-        if (hasShouted) return; // Already Done
+        if (HasShouted) return; // Already Done
         // Note: Shout is usually audio/distance based, maybe strict debounce isn't needed? 
         // But preventing instant Shake unlock is good.
         if (!CanInteract()) return; 
         
-        hasShouted = true;
+        HasShouted = true;
         Debug.Log("Shout Detected! Unlocking Shoulders...");
         
         if (isTestMode) 
@@ -679,7 +709,7 @@ public class CPRScenarioManager : MonoBehaviour
     {
         Debug.Log("CPRScenarioManager: Resetting Scenario State.");
         currentState = CPRState.None;
-        hasShouted = false;
+        HasShouted = false;
         aedOpened = false;
         padsPlaced = 0;
         
@@ -713,14 +743,15 @@ public class CPRScenarioManager : MonoBehaviour
     {
         if (isTestMode)
         {
-            // Test Mode: Hide Instructions
-            if (instructionText != null) instructionText.gameObject.SetActive(false);
+            // Test Mode: Hide Instructions (panel too)
+            SetInstructionPanelVisible(false);
             return; 
         }
 
         if (instructionText != null)
         {
-            instructionText.gameObject.SetActive(true); // Ensure visible in Training
+            bool hasText = !string.IsNullOrEmpty(text);
+            SetInstructionPanelVisible(hasText);
             instructionText.text = text;
         }
         currentInstructionText = text; // Cache it

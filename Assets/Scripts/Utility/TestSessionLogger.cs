@@ -92,6 +92,16 @@ public class TestSessionLogger : MonoBehaviour
         }
     }
 
+    private string GetTrans(string key, string fallback)
+    {
+        if (LocalizationManager.Instance != null)
+        {
+            string t = LocalizationManager.Instance.GetTranslation(key);
+            if (t != key && !string.IsNullOrEmpty(t)) return t;
+        }
+        return fallback;
+    }
+
     public string GenerateReport()
     {
         isSessionActive = false;
@@ -100,22 +110,28 @@ public class TestSessionLogger : MonoBehaviour
         if (currentGoldenPath == null) currentGoldenPath = goldenPathCPR; // Fallback
         int maxScore = currentGoldenPath.Count;
 
-        sb.AppendLine("<b>Test Session Report</b>");
+        string t_title = GetTrans("report_title", "Test Session Report");
+        string t_ok = GetTrans("report_ok", "OK");
+        string t_missing = GetTrans("report_missing", "MISSING");
+
+        sb.AppendLine($"<b>{t_title}</b>");
         sb.AppendLine("----------------");
 
         // Simple Check: Did we do the step?
         // Note: This doesn't strictly penalize order yet, just presence.
         foreach (var step in currentGoldenPath)
         {
+            string t_step = GetTrans("step_" + step, step);
+
             bool found = sessionLogs.Exists(x => x.action == step);
             if (found)
             {
-                sb.AppendLine($"[<color=green>OK</color>] {step}");
+                sb.AppendLine($"[<color=green>{t_ok}</color>] {t_step}");
                 score++;
             }
             else
             {
-                sb.AppendLine($"[<color=red>MISSING</color>] {step}");
+                sb.AppendLine($"[<color=red>{t_missing}</color>] {t_step}");
             }
         }
 
@@ -124,7 +140,9 @@ public class TestSessionLogger : MonoBehaviour
 
         float percentage = (float)score / maxScore * 100f;
         sb.AppendLine("----------------");
-        sb.AppendLine($"<b>Final Score: {percentage:F0}%</b>");
+        
+        string scoreFormat = GetTrans("report_score", "Final Score: {0}%");
+        sb.AppendLine($"<b>{string.Format(scoreFormat, percentage.ToString("F0"))}</b>");
         
         return sb.ToString();
     }

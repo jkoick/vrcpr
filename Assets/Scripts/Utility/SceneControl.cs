@@ -199,7 +199,8 @@ public class SceneControl : MonoBehaviour
             }
         }
         
-        // Lazy Follow Logic
+        // Lazy Follow Logic - Disabled in favor of MenuFollowCamera component
+        /*
         if (player != null && sceneMenuObject != null && menuOpen) 
         {
             // Calculate Target Position
@@ -225,6 +226,7 @@ public class SceneControl : MonoBehaviour
                 sceneMenuObject.transform.rotation = Quaternion.Slerp(sceneMenuObject.transform.rotation, targetRot, Time.deltaTime * speed);
             }
         }
+        */
     }
 
     /// <summary>
@@ -256,6 +258,19 @@ public class SceneControl : MonoBehaviour
     /// <param name="menuStatus"></param>
     public void MenuToggle(bool menuStatus)
     {
+        // Toggle Follower Component
+        if (sceneMenuObject != null)
+        {
+            var follower = sceneMenuObject.GetComponent<MenuFollowCamera>();
+            if (follower != null) follower.enabled = menuStatus;
+        }
+
+        // Hide/show instruction panel when menu opens/closes
+        if (CPRScenarioManager.Instance != null)
+        {
+            CPRScenarioManager.Instance.SetInstructionPanelVisible(!menuStatus);
+        }
+
         if (menuOpen)
         {
             if(menuAnim) menuAnim.SetTrigger("MenuOpen");
@@ -299,6 +314,45 @@ public class SceneControl : MonoBehaviour
         // Find ButtonContainer and Template
         if (sceneMenuObject != null)
         {
+            // Apply Modern Style to Main Container
+            var containerImage = sceneMenuObject.GetComponentInChildren<UnityEngine.UI.Image>();
+            if (containerImage != null)
+            {
+                containerImage.color = new Color(0.05f, 0.05f, 0.05f, 0.9f); // Deep Black/Grey, high opacity
+                if (containerImage.sprite == null)
+                {
+                    containerImage.type = UnityEngine.UI.Image.Type.Simple;
+                }
+                
+                // Add Layout Group to Main Container
+                var mainVLG = containerImage.gameObject.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+                if (mainVLG == null) mainVLG = containerImage.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
+                mainVLG.childControlHeight = true; // Let layout control height based on preferred size
+                mainVLG.childControlWidth = true;
+                mainVLG.childForceExpandHeight = false; // Don't stretch vertically
+                mainVLG.childForceExpandWidth = true; // Stretch horizontally
+                mainVLG.spacing = 20;
+                mainVLG.padding = new RectOffset(20, 20, 20, 20);
+                mainVLG.childAlignment = TextAnchor.UpperCenter;
+                
+                // Add Content Size Fitter to Main Container
+                var mainCSF = containerImage.gameObject.GetComponent<UnityEngine.UI.ContentSizeFitter>();
+                if (mainCSF == null) mainCSF = containerImage.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>();
+                mainCSF.verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+                mainCSF.horizontalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+
+                // Style Title Text
+                if (currentSceneTextUi != null)
+                {
+                    currentSceneTextUi.color = Color.white;
+                    currentSceneTextUi.fontSize = 24;
+                    currentSceneTextUi.alignment = TextAlignmentOptions.Center;
+                    currentSceneTextUi.fontStyle = FontStyles.Bold;
+                    // Ensure it's at the top
+                    currentSceneTextUi.transform.SetAsFirstSibling();
+                }
+            }
+
             Transform container = sceneMenuObject.transform.Find("ButtonContainer"); // Adjusted path based on prefab structure
             // If not found directly, try recursive search or assume checking children
             if (container == null)
@@ -318,6 +372,23 @@ public class SceneControl : MonoBehaviour
             {
                 buttonContainer = container;
                 
+                // Ensure Vertical Layout Group
+                var vlg = buttonContainer.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+                if (vlg == null) vlg = buttonContainer.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
+                vlg.childControlHeight = false;
+                vlg.childControlWidth = false;
+                vlg.childForceExpandHeight = false;
+                vlg.childForceExpandWidth = false;
+                vlg.spacing = 10;
+                vlg.padding = new RectOffset(10, 10, 10, 10);
+                vlg.childAlignment = TextAnchor.UpperCenter;
+                
+                // Add Content Size Fitter to ButtonContainer
+                var btnCSF = buttonContainer.gameObject.GetComponent<UnityEngine.UI.ContentSizeFitter>();
+                if (btnCSF == null) btnCSF = buttonContainer.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>();
+                btnCSF.verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+                btnCSF.horizontalFit = UnityEngine.UI.ContentSizeFitter.FitMode.Unconstrained; // Allow taking space defined by layout
+
                 // Logic to set buttonTemplate and CLEAR container
                 // 1. Determine Template
                 if (buttonPrefab != null)
@@ -350,6 +421,10 @@ public class SceneControl : MonoBehaviour
                     {
                         child.gameObject.SetActive(false);
                     }
+                    else if (currentSceneTextUi != null && child.gameObject == currentSceneTextUi.gameObject)
+                    {
+                        // Protect Title Text from being destroyed if it happens to be inside this container
+                    }
                     else
                     {
                         childrenToDestroy.Add(child.gameObject);
@@ -364,6 +439,31 @@ public class SceneControl : MonoBehaviour
             else
             {
                 Debug.LogError("SceneControl: ButtonContainer not found!");
+            }
+
+            // Ensure Navigation Container has ContentSizeFitter
+            if (nextButton != null && nextButton.transform.parent != null)
+            {
+                var navContainer = nextButton.transform.parent.gameObject;
+                var navCSF = navContainer.GetComponent<UnityEngine.UI.ContentSizeFitter>();
+                if (navCSF == null) navCSF = navContainer.AddComponent<UnityEngine.UI.ContentSizeFitter>();
+                navCSF.verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+                navCSF.horizontalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+                
+                // Also ensure Horizontal Layout Group settings
+                var navHLG = navContainer.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+                if (navHLG != null)
+                {
+                    navHLG.childControlWidth = false;
+                    navHLG.childControlHeight = false;
+                    navHLG.childForceExpandWidth = false;
+                    navHLG.childForceExpandHeight = false;
+                    navHLG.spacing = 20;
+                    navHLG.childAlignment = TextAnchor.MiddleCenter;
+                }
+                
+                // Ensure Navigation Container is at the bottom
+                navContainer.transform.SetAsLastSibling();
             }
         }
         else
@@ -438,7 +538,7 @@ public class SceneControl : MonoBehaviour
             var backImg = backButton.GetComponent<UnityEngine.UI.Image>();
 
             // Apply Dark Mode Style
-            if (backImg != null) backImg.color = new Color(0.2f, 0.2f, 0.2f, 1f); // Dark Gray
+            if (backImg != null) backImg.color = new Color(0.1f, 0.1f, 0.1f, 0.6f); // Semi-transparent Dark Gray
             if (btnText != null) 
             {
                 btnText.color = new Color(0.9f, 0.9f, 0.9f, 1f); // Off-White
@@ -472,7 +572,7 @@ public class SceneControl : MonoBehaviour
             var nextImg = nextButton.GetComponent<UnityEngine.UI.Image>();
             
             // Apply Base Style
-            if (nextImg != null) nextImg.color = new Color(0.2f, 0.2f, 0.2f, 1f); // Dark Gray
+            if (nextImg != null) nextImg.color = new Color(0.1f, 0.1f, 0.1f, 0.6f); // Semi-transparent Dark Gray
             if (btnText != null) 
             {
                 btnText.color = new Color(0.9f, 0.9f, 0.9f, 1f); // Off-White
@@ -508,7 +608,7 @@ public class SceneControl : MonoBehaviour
         switch (step)
         {
             case MenuStep.Language:
-                title = "Language / Jazyk"; 
+                title = GetTrans("title_language") != "title_language" ? GetTrans("title_language") : "Language / Jazyk"; 
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_cs"), "cs"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_sk"), "sk"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_en"), "en"));
@@ -558,19 +658,19 @@ public class SceneControl : MonoBehaviour
                 if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("vr");
 
                 title = GetTrans("title_manufacturer") != "title_manufacturer" ? GetTrans("title_manufacturer") : "Manufacturer";
-                options.Add(new KeyValuePair<string, string>("Prestan", "prestan"));
-                options.Add(new KeyValuePair<string, string>("Laerdal", "laerdal"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_prestan") != "opt_prestan" ? GetTrans("opt_prestan") : "Prestan", "prestan"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_laerdal") != "opt_laerdal" ? GetTrans("opt_laerdal") : "Laerdal", "laerdal"));
                 break;
 
             case MenuStep.Type:
                 title = GetTrans("title_model_type") != "title_model_type" ? GetTrans("title_model_type") : "Model Type";
                 if (selectedManufacturer == "prestan")
                 {
-                     options.Add(new KeyValuePair<string, string>("Adult", "adult"));
+                     options.Add(new KeyValuePair<string, string>(GetTrans("opt_adult") != "opt_adult" ? GetTrans("opt_adult") : "Adult", "adult"));
                 }
                 else if (selectedManufacturer == "laerdal")
                 {
-                     options.Add(new KeyValuePair<string, string>("Adult", "adult"));
+                     options.Add(new KeyValuePair<string, string>(GetTrans("opt_adult") != "opt_adult" ? GetTrans("opt_adult") : "Adult", "adult"));
                      string teenagerKey = GetTrans("opt_teenager") != "opt_teenager" ? GetTrans("opt_teenager") : "Teenager";
                      string newbornKey = GetTrans("opt_newborn") != "opt_newborn" ? GetTrans("opt_newborn") : "Newborn";
                      options.Add(new KeyValuePair<string, string>(teenagerKey, "teenager"));
@@ -587,17 +687,6 @@ public class SceneControl : MonoBehaviour
             case MenuStep.SpawnVictim:
                 if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("ar");
                 title = GetTrans("title_spawn_victim") != "title_spawn_victim" ? GetTrans("title_spawn_victim") : "Spawn Victim";
-                
-                string spawnGuide = "Please move to the desired location in the room.\n\n" +
-                                    "1. Hold the LEFT Controller Grip to preview.\n" +
-                                    "2. Rotate your body/controller to adjust facing direction.\n" +
-                                    "3. Release the Grip to drop the victim.\n" +
-                                    "4. If mistaken, press LEFT 'X' to delete and try again.\n\n" +
-                                    "The 'Next' button will unlock once the victim is placed.";
-                                    
-                // Render text instead of buttons
-                // Adding an unclickable block just to display the guide
-                options.Add(new KeyValuePair<string, string>(spawnGuide, ""));
                 break;
 
             case MenuStep.Room:
@@ -620,30 +709,6 @@ public class SceneControl : MonoBehaviour
 
             case MenuStep.Completed:
                 title = GetTrans("title_summary");
-                string t_type = GetTrans("opt_" + selectedType);
-                string t_room = GetTrans("opt_" + selectedRoom);
-                string t_person = GetTrans("opt_" + selectedPerson);
-                string t_mode = GetTrans("mode_" + selectedMode); 
-                
-                // AR / Test Mode: Partial Summary to save space for "Finish" button
-                if (selectedMode == "ar")
-                {
-                    options.Add(new KeyValuePair<string, string>($"{GetTrans("label_type")}: {t_type}", ""));
-                    // options.Add(new KeyValuePair<string, string>($"{GetTrans("title_mode")}: {t_mode}", "")); 
-                    
-                    // Add Finish Button Prominently
-                    options.Add(new KeyValuePair<string, string>(GetTrans("btn_finish_test"), "finish_test"));
-                }
-                else
-                {
-                    // VR / Training: Full Summary
-                    options.Add(new KeyValuePair<string, string>($"{GetTrans("label_type")}: {t_type}", ""));
-                    options.Add(new KeyValuePair<string, string>($"{GetTrans("label_person")}: {t_person}", ""));
-                    options.Add(new KeyValuePair<string, string>($"{GetTrans("label_room")}: {t_room}", ""));
-                    options.Add(new KeyValuePair<string, string>($"{GetTrans("title_mode")}: {t_mode}", "")); 
-                    if (!string.IsNullOrEmpty(itemID))
-                         options.Add(new KeyValuePair<string, string>($"IP: {itemID}", ""));
-                }
                 break;
         }
 
@@ -651,14 +716,87 @@ public class SceneControl : MonoBehaviour
         if (currentSceneTextUi != null)
             currentSceneTextUi.text = title;
 
-        // Create Buttons
-        foreach (var option in options)
+        // Custom Layout for SpawnVictim and Completed
+        if (step == MenuStep.SpawnVictim)
         {
-            CreateButton(option.Key, option.Value, step == MenuStep.Completed); 
+            string spawnGuide = GetTrans("desc_spawn_victim");
+            CreateTextElement(spawnGuide, 18);
+        }
+        else if (step == MenuStep.Completed)
+        {
+            string t_type = GetTrans("opt_" + selectedType) != "opt_" + selectedType ? GetTrans("opt_" + selectedType) : selectedType;
+            string t_room = GetTrans("opt_" + selectedRoom) != "opt_" + selectedRoom ? GetTrans("opt_" + selectedRoom) : selectedRoom;
+            string t_person = GetTrans("opt_" + selectedPerson) != "opt_" + selectedPerson ? GetTrans("opt_" + selectedPerson) : selectedPerson;
+            string t_mode = GetTrans("mode_" + selectedMode) != "mode_" + selectedMode ? GetTrans("mode_" + selectedMode) : selectedMode;
+            string t_procedure = GetTrans("opt_" + selectedProcedure) != "opt_" + selectedProcedure ? GetTrans("opt_" + selectedProcedure) : selectedProcedure;
+            
+            if (selectedMode == "ar")
+            {
+                CreateTextElement($"{GetTrans("label_type")}: {t_type}", 18);
+                CreateButton(GetTrans("btn_finish_test"), "finish_test");
+            }
+            else
+            {
+                string translatedSummary = string.Format(GetTrans("summary_line"), t_mode, t_type, t_procedure, t_person, t_room);
+                if (translatedSummary == "summary_line") 
+                    translatedSummary = $"Mode: {selectedMode}\nType: {t_type}\nProcedure: {t_procedure}\nPerson: {t_person}\nRoom: {t_room}";
+                    
+                CreateTextElement(translatedSummary, 18);
+                
+                if (!string.IsNullOrEmpty(itemID))
+                     CreateTextElement($"\nIP: {itemID}", 14);
+            }
+        }
+        else
+        {
+            // Create Buttons
+            foreach (var option in options)
+            {
+                CreateButton(option.Key, option.Value); 
+            }
         }
     }
 
-    private void CreateButton(string text, string id, bool isSummary = false)
+    private void CreateTextElement(string text, int fontSize = 18)
+    {
+        GameObject textObj = new GameObject("Text_Display");
+        textObj.transform.SetParent(buttonContainer, false);
+        
+        var textComp = textObj.AddComponent<TextMeshProUGUI>();
+        textComp.text = text;
+        textComp.color = Color.white;
+        textComp.fontSize = fontSize;
+        textComp.alignment = TextAlignmentOptions.Center;
+        textComp.enableWordWrapping = true;
+        textComp.overflowMode = TextOverflowModes.Overflow;
+        
+        if (currentSceneTextUi != null) 
+        {
+            textComp.font = currentSceneTextUi.font;
+            textComp.fontStyle = FontStyles.Normal; // Prevent inheriting bold
+        }
+        
+        // Add top margin to prevent overlapping with the Title text
+        textComp.margin = new Vector4(0, 30, 0, 0);
+        
+        // Force the text component to wrap inside a bounded width
+        var le = textObj.AddComponent<UnityEngine.UI.LayoutElement>();
+        // Constrain the width so it wraps rather than bleeding off canvas
+        le.preferredWidth = 400f; 
+        le.flexibleWidth = 0;
+        le.minHeight = 100f;
+        le.flexibleHeight = 1;
+        
+        // Let it size itself
+        var csf = textObj.AddComponent<UnityEngine.UI.ContentSizeFitter>();
+        csf.verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+        csf.horizontalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+        
+        activeButtons.Add(textObj);
+        SetLayerRecursively(textObj, uiLayerIndex);
+    }
+
+    private void CreateButton(string text, string id)
     {
         // Debug.Log($"SceneControl: Creating button {text} ({id})");
         GameObject btn = Instantiate(buttonTemplate, buttonContainer);
@@ -671,18 +809,18 @@ public class SceneControl : MonoBehaviour
         btn.transform.localScale = Vector3.one; 
         btn.transform.localPosition = Vector3.zero; 
         
+        // Ensure consistent size
+        var rt = btn.GetComponent<RectTransform>();
+        if (rt != null)
+        {
+            rt.sizeDelta = new Vector2(250, 50); // Make native buttons slight wider
+        }
+
         var ctrl = btn.GetComponent<SceneButtonControl>();
         if (ctrl != null)
         {
             ctrl.UpdateText(text, id); // Pass ID!
             ctrl.SetSelected(false);
-            
-             if (isSummary)
-             {
-                 var uibtn = btn.GetComponent<UnityEngine.UI.Button>();
-                 if (uibtn != null) uibtn.interactable = false; 
-                 ctrl.SetSummaryStyle();
-             }
         }
         else
         {
@@ -719,6 +857,23 @@ public class SceneControl : MonoBehaviour
 
     public void OnOptionSelected(string value)
     {
+        // Only accept if it's a known active menu option
+        bool isValidOption = false;
+        foreach (GameObject btn in activeButtons)
+        {
+            if (btn != null && btn.name == "Btn_" + value)
+            {
+                isValidOption = true;
+                break;
+            }
+        }
+
+        if (!isValidOption)
+        {
+            Debug.Log($"SceneControl: Ignored non-option click or navigation button: {value}");
+            return;
+        }
+
         PlayMenuSound();
         if (currentStep == MenuStep.Completed) 
         {
@@ -910,10 +1065,7 @@ public class SceneControl : MonoBehaviour
 
     private void CompleteWorkflow()
     {
-        string result = $"Completed: Mode={selectedMode}, Type={selectedType}, Procedure={selectedProcedure}, Manufacturer={selectedManufacturer}, Person={selectedPerson}, Room={selectedRoom}";
-        Debug.Log(result);
-        if (currentSceneTextUi != null)
-            currentSceneTextUi.text = result;
+        Debug.Log("Workflow Completed. Setting up Scenario.");
         
         // TODO: Trigger actual application logic here (e.g. LoadScene or Setup Simulation)
         // Actual application logic

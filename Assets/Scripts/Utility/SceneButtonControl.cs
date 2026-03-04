@@ -18,8 +18,8 @@ public class SceneButtonControl : MonoBehaviour
     private Image destImage;
     
     // Modern Dark Mode Colors
-    private Color normalColor = new Color(0.2f, 0.2f, 0.2f, 1f); // Dark Gray
-    private Color selectedColor = new Color(0.0f, 0.5f, 0.8f, 1f); // Modern Blue/Teal
+    private Color normalColor = new Color(0.1f, 0.1f, 0.1f, 0.6f); // Semi-transparent Dark Gray
+    private Color selectedColor = new Color(0.0f, 0.4f, 0.8f, 0.9f); // Modern Blue/Teal
     private Color normalTextColor = new Color(0.9f, 0.9f, 0.9f, 1f); // Off-White
     private Color selectedTextColor = Color.white;
 
@@ -107,8 +107,7 @@ public class SceneButtonControl : MonoBehaviour
         if (textUi != null)
         {
             textUi.color = isSelected ? selectedTextColor : normalTextColor;
-            // Optional: Make selected text bold?
-            // textUi.fontStyle = isSelected ? FontStyles.Bold : FontStyles.Normal;
+            textUi.fontStyle = isSelected ? FontStyles.Bold : FontStyles.Normal;
         }
     }
     public void SetSummaryStyle()
