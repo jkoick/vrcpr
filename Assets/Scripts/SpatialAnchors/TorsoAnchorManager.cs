@@ -7,6 +7,9 @@ using System;
 
 public class TorsoAnchorManager : MonoBehaviour
 {
+    public static TorsoAnchorManager Instance { get; private set; }
+    public bool HasPlacedAnchor => currentTorso != null;
+
     [Header("Prefabs & Previews")]
     [SerializeField]
     private GameObject anchorPreview; // Shown on the left controller while hovering
@@ -32,6 +35,12 @@ public class TorsoAnchorManager : MonoBehaviour
     private Vector3 firstAnchorPoint;
     private bool isRotatingTorso = false;
 
+    private void Awake()
+    {
+        if (Instance != null && Instance != this) Destroy(this);
+        else Instance = this;
+    }
+
     private void Start()
     {
         PXR_Manager.EnableVideoSeeThrough = true;
@@ -56,6 +65,15 @@ public class TorsoAnchorManager : MonoBehaviour
 
     private void Update()
     {
+        // Enforce preview visibility relative to SpawnVictim step
+        if (anchorPreview != null)
+        {
+            if (SceneControl.Instance == null || SceneControl.Instance.currentStep != SceneControl.MenuStep.SpawnVictim)
+            {
+                if (anchorPreview.activeSelf) anchorPreview.SetActive(false);
+            }
+        }
+
         if (isRotatingTorso && currentTorso != null)
         {
             // Calculate direction from the first anchor to the current controller position
@@ -133,6 +151,8 @@ public class TorsoAnchorManager : MonoBehaviour
 
     private void OnPlaceAnchorPressed(InputAction.CallbackContext cb)
     {
+        if (SceneControl.Instance == null || SceneControl.Instance.currentStep != SceneControl.MenuStep.SpawnVictim) return;
+
         Debug.Log("[TorsoAnchorManager] >>> GRIP PRESSED <<<");
         // Show preview object on the controller
         if (anchorPreview != null)
@@ -149,6 +169,8 @@ public class TorsoAnchorManager : MonoBehaviour
 
     private void OnPlaceAnchorReleased(InputAction.CallbackContext cb)
     {
+        if (SceneControl.Instance == null || SceneControl.Instance.currentStep != SceneControl.MenuStep.SpawnVictim) return;
+
         Debug.Log("[TorsoAnchorManager] >>> GRIP RELEASED <<<");
         if (isRotatingTorso)
         {
@@ -164,6 +186,8 @@ public class TorsoAnchorManager : MonoBehaviour
 
     private void OnDeleteAnchorPressed(InputAction.CallbackContext cb)
     {
+        if (SceneControl.Instance == null || SceneControl.Instance.currentStep != SceneControl.MenuStep.SpawnVictim) return;
+
         Debug.Log("[TorsoAnchorManager] >>> DELETE PRESSED <<<");
         DeleteLastObject();
     }
@@ -247,6 +271,14 @@ public class TorsoAnchorManager : MonoBehaviour
         if (previewObj != null)
         {
             previewObj.SetActive(false);
+        }
+    }
+
+    public void ClearAllAnchors()
+    {
+        while (objectStack.Count > 0)
+        {
+            DeleteLastObject();
         }
     }
 

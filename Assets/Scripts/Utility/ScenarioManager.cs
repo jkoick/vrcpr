@@ -118,32 +118,28 @@ public class ScenarioManager : MonoBehaviour
     {
         bool isMale = (selectedPerson == "man");
 
-        if (selectedManufacturer == "prestan") // Adult Type 1
+        if (selectedManufacturer == "prestan") // Prestan is Adult only
         {
             return isMale ? adultMalePrefab : adultFemalePrefab;
         }
         else if (selectedManufacturer == "laerdal")
         {
-            // For Laerdal: it could be Adult (Adult Type 2), Teen, or Newborn.
-            // The selectedPerson string distinguishes these.
-            if (selectedPerson == "man" || selectedPerson == "woman")
+            if (selectedType == "teenager")
+            {
+                 return isMale ? teenMalePrefab : teenFemalePrefab;
+            }
+            else if (selectedType == "newborn")
+            {
+                 return isMale ? newbornMalePrefab : newbornFemalePrefab;
+            }
+            else 
             {
                  // Default Laerdal Adult
                  return isMale ? adult2MalePrefab : adult2FemalePrefab;
             }
-            else if (selectedPerson == "teenager_male" || selectedPerson == "teenager_female")
-            {
-                 bool isTeenMale = selectedPerson == "teenager_male";
-                 return isTeenMale ? teenMalePrefab : teenFemalePrefab;
-            }
-            else if (selectedPerson == "newborn_male" || selectedPerson == "newborn_female")
-            {
-                 bool isNewbornMale = selectedPerson == "newborn_male";
-                 return isNewbornMale ? newbornMalePrefab : newbornFemalePrefab;
-            }
         }
         
-        Debug.LogWarning($"ScenarioManager: Unknown or incomplete selection for prefab. Manufacturer: {selectedManufacturer}, Person: {selectedPerson}");
+        Debug.LogWarning($"ScenarioManager: Unknown or incomplete selection for prefab. Manufacturer: {selectedManufacturer}, Type: {selectedType}, Person: {selectedPerson}");
         // Fallback
         return adultMalePrefab; 
     }

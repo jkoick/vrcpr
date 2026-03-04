@@ -61,8 +61,10 @@ public class SceneControl : MonoBehaviour
     private QuestScreenReceiver questReceiver; // Added reference
 
     // Workflow State
-    public enum MenuStep { Language, EnterServerIP, Manufacturer, Type, Person, Room, Mode, Completed } // Reordered
-    private MenuStep currentStep = MenuStep.Language; // Start with Language
+    public enum MenuStep { Language, EnterServerIP, Manufacturer, Type, Person, SpawnVictim, Room, SimulationMode, Mode, Completed }
+    [Header("Menu Configuration")]
+    [SerializeField]
+    public MenuStep currentStep = MenuStep.Language; // Start with Language
     
     private string selectedMode = "start"; 
 
@@ -71,6 +73,7 @@ public class SceneControl : MonoBehaviour
     private string selectedType;
     private string selectedRoom;
     private string selectedPerson;
+    private string selectedProcedure = "kpr"; // "kpr" or "aed"
     private string itemID;
     
     public string ServerIP => itemID; // Expose for Scenario Managers
@@ -179,10 +182,21 @@ public class SceneControl : MonoBehaviour
         }
 
         // AR Gating Logic
-        if (currentStep == MenuStep.Manufacturer && nextButton != null)
+        if (currentStep == MenuStep.SpawnVictim && nextButton != null)
         {
-            // Scanning logic removed, default Next button logic applies.
-            // Ensure nextButton interactability is correctly managed in OnOptionSelected
+            var btn = nextButton.GetComponent<UnityEngine.UI.Button>();
+            if (btn != null)
+            {
+                // Only allow continuing if an anchor acts as the victim
+                if (TorsoAnchorManager.Instance != null && TorsoAnchorManager.Instance.HasPlacedAnchor)
+                {
+                    btn.interactable = true;
+                }
+                else
+                {
+                    btn.interactable = false;
+                }
+            }
         }
         
         // Lazy Follow Logic
@@ -389,7 +403,14 @@ public class SceneControl : MonoBehaviour
         selectedType = "";
         selectedRoom = "";
         selectedPerson = "";
+        selectedProcedure = "kpr";
         itemID = "";
+        
+        if (TorsoAnchorManager.Instance != null)
+        {
+             TorsoAnchorManager.Instance.ClearAllAnchors();
+        }
+        
         ShowStep(currentStep);
     }
 
@@ -534,7 +555,6 @@ public class SceneControl : MonoBehaviour
                 return; 
 
             case MenuStep.Manufacturer:
-                // No Passthrough needed
                 if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("vr");
 
                 title = GetTrans("title_manufacturer") != "title_manufacturer" ? GetTrans("title_manufacturer") : "Manufacturer";
@@ -543,33 +563,53 @@ public class SceneControl : MonoBehaviour
                 break;
 
             case MenuStep.Type:
-                title = GetTrans("title_type");
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_kpr"), "kpr"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_aed"), "aed"));
+                title = GetTrans("title_model_type") != "title_model_type" ? GetTrans("title_model_type") : "Model Type";
+                if (selectedManufacturer == "prestan")
+                {
+                     options.Add(new KeyValuePair<string, string>("Adult", "adult"));
+                }
+                else if (selectedManufacturer == "laerdal")
+                {
+                     options.Add(new KeyValuePair<string, string>("Adult", "adult"));
+                     string teenagerKey = GetTrans("opt_teenager") != "opt_teenager" ? GetTrans("opt_teenager") : "Teenager";
+                     string newbornKey = GetTrans("opt_newborn") != "opt_newborn" ? GetTrans("opt_newborn") : "Newborn";
+                     options.Add(new KeyValuePair<string, string>(teenagerKey, "teenager"));
+                     options.Add(new KeyValuePair<string, string>(newbornKey, "newborn"));
+                }
                 break;
 
             case MenuStep.Person:
                 title = GetTrans("title_person");
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_man"), "man"));
-                options.Add(new KeyValuePair<string, string>(GetTrans("opt_woman"), "woman"));
-                
-                if (selectedManufacturer == "laerdal")
-                {
-                    string teenagerKey = GetTrans("opt_teenager") != "opt_teenager" ? GetTrans("opt_teenager") : "Teenager";
-                    string newbornKey = GetTrans("opt_newborn") != "opt_newborn" ? GetTrans("opt_newborn") : "Newborn";
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_man") != "opt_man" ? GetTrans("opt_man") : "Male", "man"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_woman") != "opt_woman" ? GetTrans("opt_woman") : "Female", "woman"));
+                break;
 
-                    // For extended models, adding variations. Assuming scenario manager supports them via explicit IDs.
-                    options.Add(new KeyValuePair<string, string>(teenagerKey + " (Male)", "teenager_male"));
-                    options.Add(new KeyValuePair<string, string>(teenagerKey + " (Female)", "teenager_female"));
-                    options.Add(new KeyValuePair<string, string>(newbornKey + " (Male)", "newborn_male"));
-                    options.Add(new KeyValuePair<string, string>(newbornKey + " (Female)", "newborn_female"));
-                }
+            case MenuStep.SpawnVictim:
+                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("ar");
+                title = GetTrans("title_spawn_victim") != "title_spawn_victim" ? GetTrans("title_spawn_victim") : "Spawn Victim";
+                
+                string spawnGuide = "Please move to the desired location in the room.\n\n" +
+                                    "1. Hold the LEFT Controller Grip to preview.\n" +
+                                    "2. Rotate your body/controller to adjust facing direction.\n" +
+                                    "3. Release the Grip to drop the victim.\n" +
+                                    "4. If mistaken, press LEFT 'X' to delete and try again.\n\n" +
+                                    "The 'Next' button will unlock once the victim is placed.";
+                                    
+                // Render text instead of buttons
+                // Adding an unclickable block just to display the guide
+                options.Add(new KeyValuePair<string, string>(spawnGuide, ""));
                 break;
 
             case MenuStep.Room:
                 title = GetTrans("title_room");
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_hospital"), "hospital"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_street"), "street"));
+                break;
+
+            case MenuStep.SimulationMode:
+                title = GetTrans("title_procedure") != "title_procedure" ? GetTrans("title_procedure") : "Procedure";
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_kpr"), "kpr"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("opt_aed"), "aed"));
                 break;
 
             case MenuStep.Mode:
@@ -733,15 +773,18 @@ public class SceneControl : MonoBehaviour
             }
         }
 
-        // Enable Next Button
-        if (nextButton != null)
+        // Enable Next Button (Unless we are in SpawnVictim where TorsoAnchorManager controls it)
+        if (currentStep != MenuStep.SpawnVictim)
         {
-            var btn = nextButton.GetComponent<UnityEngine.UI.Button>();
-            if (btn != null) btn.interactable = true;
-        }
-        else
-        {
-            OnNextPressed();
+            if (nextButton != null)
+            {
+                var btn = nextButton.GetComponent<UnityEngine.UI.Button>();
+                if (btn != null) btn.interactable = true;
+            }
+            else
+            {
+                OnNextPressed();
+            }
         }
     }
     
@@ -755,38 +798,7 @@ public class SceneControl : MonoBehaviour
             return;
         }
 
-        if (currentStep == MenuStep.EnterServerIP)
-        {
-             if (currentInputField != null)
-             {
-                 itemID = currentInputField.text;
-                 // Save to PlayerPrefs
-                 PlayerPrefs.SetString("ServerIP", itemID);
-                 PlayerPrefs.Save();
-                 
-                 if (questReceiver != null)
-                 {
-                     questReceiver.SetServerUrl(itemID);
-                     questReceiver.Connect();
-                 }
-                 else
-                 {
-                     Debug.LogWarning("SceneControl: QuestScreenReceiver not assigned!");
-                 }
-             }
-             currentStep = MenuStep.Manufacturer;
-             ShowStep(currentStep);
-             return;
-        }
-
-        if (currentStep == MenuStep.Manufacturer)
-        {
-             currentStep = MenuStep.Type;
-             ShowStep(currentStep);
-             return;
-        }
-
-        if (string.IsNullOrEmpty(currentSelection))
+        if ((currentStep != MenuStep.SpawnVictim && currentStep != MenuStep.EnterServerIP) && string.IsNullOrEmpty(currentSelection))
         {
             Debug.LogWarning("SceneControl: Next pressed but no selection made.");
             return;
@@ -798,6 +810,26 @@ public class SceneControl : MonoBehaviour
                 currentStep = MenuStep.EnterServerIP;
                 ShowStep(currentStep);
                 break;
+            case MenuStep.EnterServerIP:
+                 if (currentInputField != null)
+                 {
+                     itemID = currentInputField.text;
+                     PlayerPrefs.SetString("ServerIP", itemID);
+                     PlayerPrefs.Save();
+                     if (questReceiver != null)
+                     {
+                         questReceiver.SetServerUrl(itemID);
+                         questReceiver.Connect();
+                     }
+                 }
+                 currentStep = MenuStep.Manufacturer;
+                 ShowStep(currentStep);
+                 break;
+            case MenuStep.Manufacturer:
+                selectedManufacturer = currentSelection;
+                currentStep = MenuStep.Type;
+                ShowStep(currentStep);
+                break;
             case MenuStep.Type:
                 selectedType = currentSelection;
                 currentStep = MenuStep.Person;
@@ -805,11 +837,21 @@ public class SceneControl : MonoBehaviour
                 break;
             case MenuStep.Person:
                 selectedPerson = currentSelection;
+                currentStep = MenuStep.SpawnVictim;
+                ShowStep(currentStep);
+                break;
+            case MenuStep.SpawnVictim:
+                // Nothing explicitly selected via buttons here, the Torso anchor handles its own state
                 currentStep = MenuStep.Room;
                 ShowStep(currentStep);
                 break;
             case MenuStep.Room:
                 selectedRoom = currentSelection;
+                currentStep = MenuStep.SimulationMode;
+                ShowStep(currentStep);
+                break;
+            case MenuStep.SimulationMode:
+                selectedProcedure = currentSelection;
                 currentStep = MenuStep.Mode;
                 ShowStep(currentStep);
                 break;
@@ -842,12 +884,20 @@ public class SceneControl : MonoBehaviour
                 currentStep = MenuStep.Type;
                 ShowStep(currentStep);
                 break;
-            case MenuStep.Room:
+            case MenuStep.SpawnVictim:
                 currentStep = MenuStep.Person;
                 ShowStep(currentStep);
                 break;
-            case MenuStep.Mode:
+            case MenuStep.Room:
+                currentStep = MenuStep.SpawnVictim;
+                ShowStep(currentStep);
+                break;
+            case MenuStep.SimulationMode:
                 currentStep = MenuStep.Room;
+                ShowStep(currentStep);
+                break;
+            case MenuStep.Mode:
+                currentStep = MenuStep.SimulationMode;
                 ShowStep(currentStep);
                 break;
             case MenuStep.Completed:
@@ -860,7 +910,7 @@ public class SceneControl : MonoBehaviour
 
     private void CompleteWorkflow()
     {
-        string result = $"Completed: Mode={selectedMode}, Type={selectedType}, Manufacturer={selectedManufacturer}, Person={selectedPerson}, Room={selectedRoom}";
+        string result = $"Completed: Mode={selectedMode}, Type={selectedType}, Procedure={selectedProcedure}, Manufacturer={selectedManufacturer}, Person={selectedPerson}, Room={selectedRoom}";
         Debug.Log(result);
         if (currentSceneTextUi != null)
             currentSceneTextUi.text = result;
@@ -885,7 +935,7 @@ public class SceneControl : MonoBehaviour
         // Trigger CPR Scenario if available
         if (CPRScenarioManager.Instance != null)
         {
-            CPRScenarioManager.Instance.SetScenarioType(selectedType);
+            CPRScenarioManager.Instance.SetScenarioType(selectedProcedure);
             
             // Only start if not already running (prevents reset on menu open/close)
             if (CPRScenarioManager.Instance.CurrentState == CPRScenarioManager.CPRState.None)
