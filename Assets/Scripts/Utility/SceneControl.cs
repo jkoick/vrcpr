@@ -268,7 +268,16 @@ public class SceneControl : MonoBehaviour
         // Hide/show instruction panel when menu opens/closes
         if (CPRScenarioManager.Instance != null)
         {
-            CPRScenarioManager.Instance.SetInstructionPanelVisible(!menuStatus);
+            if (menuStatus)
+            {
+                // Menu opening: always hide the panel
+                CPRScenarioManager.Instance.SetInstructionPanelVisible(false);
+            }
+            else
+            {
+                // Menu closing: let CPRScenarioManager decide based on current state
+                CPRScenarioManager.Instance.RestoreInstructionState();
+            }
         }
 
         if (menuOpen)
@@ -1068,6 +1077,14 @@ public class SceneControl : MonoBehaviour
         Debug.Log("Workflow Completed. Setting up Scenario.");
         
         // TODO: Trigger actual application logic here (e.g. LoadScene or Setup Simulation)
+        // Set test mode FIRST so that when the victim spawns and RegisterVictim fires,
+        // UpdatePropInteractivity already knows it's test mode and unlocks all triggers.
+        if (CPRScenarioManager.Instance != null)
+        {
+            CPRScenarioManager.Instance.isTestMode = (selectedMode == "ar");
+            Debug.Log($"SceneControl: Set Test Mode to {(selectedMode == "ar")}");
+        }
+        
         // Actual application logic
         if (ScenarioManager.Instance != null)
         {
@@ -1076,12 +1093,6 @@ public class SceneControl : MonoBehaviour
         else
         {
             Debug.LogWarning("SceneControl: ScenarioManager instance not found!");
-        }
-        
-        if (CPRScenarioManager.Instance != null)
-        {
-            CPRScenarioManager.Instance.isTestMode = (selectedMode == "ar");
-            Debug.Log($"SceneControl: Set Test Mode to {(selectedMode == "ar")}");
         }
 
         // Trigger CPR Scenario if available

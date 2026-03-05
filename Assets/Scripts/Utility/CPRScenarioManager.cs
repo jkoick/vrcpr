@@ -199,7 +199,7 @@ public class CPRScenarioManager : MonoBehaviour
         
         // Apply Interaction Filters (Collision Only)
         EnforceCollisionOnly(shoulderProps);
-        EnforceCollisionOnly(callForHelpProps);
+        // EnforceCollisionOnly(callForHelpProps); // Let user distance-grab phone with ray
         EnforceCollisionOnly(aedCaseProps);
         EnforceCollisionOnly(aedPadProps);
 
@@ -279,6 +279,29 @@ public class CPRScenarioManager : MonoBehaviour
             c.a = visible ? PanelVisibleColor.a : 0f;
             instructionPanelImage.color = c;
         }
+    }
+
+    // Called by MenuToggle on menu close to re-evaluate panel visibility correctly
+    public void RestoreInstructionState()
+    {
+        // Never show in test mode (compression display is shown instead)
+        if (isTestMode)
+        {
+            SetInstructionPanelVisible(false);
+            return;
+        }
+
+        // Don't show if scenario not started yet, or during compression phase
+        bool compressionActive = compressionDisplay != null && compressionDisplay.color.a > 0.5f;
+        if (currentState == CPRState.None || compressionActive)
+        {
+            SetInstructionPanelVisible(false);
+            return;
+        }
+
+        // Show panel only if there's actual instruction text
+        bool hasText = !string.IsNullOrEmpty(currentInstructionText);
+        SetInstructionPanelVisible(hasText);
     }
 
     public void SetScenarioType(string type)
@@ -766,14 +789,14 @@ public class CPRScenarioManager : MonoBehaviour
         {
             string report = TestSessionLogger.Instance.GenerateReport();
             
-            // Hide Display so text is readable
+            // Hide Display so report text is readable
             SetCompressionDisplayState(false);
 
-            // Show Report on Instruction Panel (Force Enable for result)
+            // Show Report — must use SetInstructionPanelVisible to also restore panel background alpha
             if (instructionText != null)
             {
-                instructionText.gameObject.SetActive(true);
                 instructionText.text = report;
+                SetInstructionPanelVisible(true);
             }
             Debug.Log(report);
         }
