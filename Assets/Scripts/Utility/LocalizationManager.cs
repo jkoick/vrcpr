@@ -19,6 +19,7 @@ public class LocalizationManager : MonoBehaviour
         public string sk;
         public string en;
         public string de;
+        public string pl;
     }
 
     [System.Serializable]
@@ -50,6 +51,7 @@ public class LocalizationManager : MonoBehaviour
         translations["sk"] = new Dictionary<string, string>();
         translations["en"] = new Dictionary<string, string>();
         translations["de"] = new Dictionary<string, string>();
+        translations["pl"] = new Dictionary<string, string>();
 
         TextAsset jsonFile = Resources.Load<TextAsset>("translations");
         if (jsonFile != null)
@@ -67,6 +69,7 @@ public class LocalizationManager : MonoBehaviour
                             translations["sk"][item.key] = item.sk;
                             translations["en"][item.key] = item.en;
                             translations["de"][item.key] = item.de;
+                            translations["pl"][item.key] = item.pl;
                         }
                     }
                     Debug.Log($"LocalizationManager: Loaded {data.items.Count} translation keys.");

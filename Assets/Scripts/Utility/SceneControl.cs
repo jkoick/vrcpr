@@ -98,6 +98,8 @@ public class SceneControl : MonoBehaviour
     public AudioClip menuClickSound;
     private AudioSource audioSource;
 
+    private TMP_FontAsset robotoFont;
+    
     private void PlayMenuSound()
     {
         if (menuClickSound != null)
@@ -474,6 +476,23 @@ public class SceneControl : MonoBehaviour
                 // Ensure Navigation Container is at the bottom
                 navContainer.transform.SetAsLastSibling();
             }
+
+            // Load Global Font
+            robotoFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Roboto-Bold SDF");
+            if (robotoFont != null)
+            {
+                if (currentSceneTextUi != null) currentSceneTextUi.font = robotoFont;
+                if (nextButton != null)
+                {
+                    var txt = nextButton.GetComponentInChildren<TextMeshProUGUI>();
+                    if (txt != null) txt.font = robotoFont;
+                }
+                if (backButton != null)
+                {
+                    var txt = backButton.GetComponentInChildren<TextMeshProUGUI>();
+                    if (txt != null) txt.font = robotoFont;
+                }
+            }
         }
         else
         {
@@ -617,11 +636,13 @@ public class SceneControl : MonoBehaviour
         switch (step)
         {
             case MenuStep.Language:
+                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("vr");
                 title = GetTrans("title_language") != "title_language" ? GetTrans("title_language") : "Language / Jazyk"; 
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_cs"), "cs"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_sk"), "sk"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_en"), "en"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("lang_de"), "de"));
+                options.Add(new KeyValuePair<string, string>(GetTrans("lang_pl"), "pl"));
                 break;
 
             case MenuStep.EnterServerIP:
@@ -640,11 +661,15 @@ public class SceneControl : MonoBehaviour
                     {
                         if (!string.IsNullOrEmpty(itemID))
                         {
-                            currentInputField.text = itemID;
+                            // Strip ws:// and :8888 for display if they exist
+                            string displayIP = itemID;
+                            if (displayIP.StartsWith("ws://")) displayIP = displayIP.Substring(5);
+                            if (displayIP.Contains(":")) displayIP = displayIP.Split(':')[0];
+                            currentInputField.text = displayIP;
                         }
                         else
                         {
-                            currentInputField.text = "ws://192.168.1.199:8888"; // Default
+                            currentInputField.text = "192.168.1.199"; // Simpler Default
                         }
                     }
                     
@@ -661,6 +686,11 @@ public class SceneControl : MonoBehaviour
                 {
                     Debug.LogError("SceneControl: inputFieldPrefab is not assigned!");
                 }
+                
+                // FIX: Update Title before returning
+                if (currentSceneTextUi != null)
+                    currentSceneTextUi.text = title;
+                    
                 return; 
 
             case MenuStep.Manufacturer:
@@ -699,18 +729,21 @@ public class SceneControl : MonoBehaviour
                 break;
 
             case MenuStep.Room:
+                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("vr");
                 title = GetTrans("title_room");
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_hospital"), "hospital"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_street"), "street"));
                 break;
 
             case MenuStep.SimulationMode:
+                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("vr");
                 title = GetTrans("title_procedure") != "title_procedure" ? GetTrans("title_procedure") : "Procedure";
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_kpr"), "kpr"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("opt_aed"), "aed"));
                 break;
 
             case MenuStep.Mode:
+                if (XRModeManager.Instance != null) XRModeManager.Instance.SetMode("vr");
                 title = GetTrans("title_mode");
                 options.Add(new KeyValuePair<string, string>(GetTrans("mode_vr"), "vr"));
                 options.Add(new KeyValuePair<string, string>(GetTrans("mode_ar"), "ar"));
@@ -728,8 +761,9 @@ public class SceneControl : MonoBehaviour
         // Custom Layout for SpawnVictim and Completed
         if (step == MenuStep.SpawnVictim)
         {
+            CreateImageElement("Images/picocontrollers");
             string spawnGuide = GetTrans("desc_spawn_victim");
-            CreateTextElement(spawnGuide, 18);
+            CreateTextElement(spawnGuide, 18, robotoFont);
         }
         else if (step == MenuStep.Completed)
         {
@@ -741,7 +775,7 @@ public class SceneControl : MonoBehaviour
             
             if (selectedMode == "ar")
             {
-                CreateTextElement($"{GetTrans("label_type")}: {t_type}", 18);
+                CreateTextElement($"{GetTrans("label_type")}: {t_type}", 18, robotoFont);
                 CreateButton(GetTrans("btn_finish_test"), "finish_test");
             }
             else
@@ -750,10 +784,10 @@ public class SceneControl : MonoBehaviour
                 if (translatedSummary == "summary_line") 
                     translatedSummary = $"Mode: {selectedMode}\nType: {t_type}\nProcedure: {t_procedure}\nPerson: {t_person}\nRoom: {t_room}";
                     
-                CreateTextElement(translatedSummary, 18);
+                CreateTextElement(translatedSummary, 18, robotoFont);
                 
                 if (!string.IsNullOrEmpty(itemID))
-                     CreateTextElement($"\nIP: {itemID}", 14);
+                     CreateTextElement($"\nIP: {itemID}", 14, robotoFont);
             }
         }
         else
@@ -766,7 +800,7 @@ public class SceneControl : MonoBehaviour
         }
     }
 
-    private void CreateTextElement(string text, int fontSize = 18)
+    private void CreateTextElement(string text, int fontSize = 18, TMP_FontAsset overrideFont = null)
     {
         GameObject textObj = new GameObject("Text_Display");
         textObj.transform.SetParent(buttonContainer, false);
@@ -779,7 +813,17 @@ public class SceneControl : MonoBehaviour
         textComp.enableWordWrapping = true;
         textComp.overflowMode = TextOverflowModes.Overflow;
         
-        if (currentSceneTextUi != null) 
+        if (overrideFont != null)
+        {
+            textComp.font = overrideFont;
+            textComp.fontStyle = FontStyles.Normal;
+        }
+        else if (robotoFont != null)
+        {
+            textComp.font = robotoFont;
+            textComp.fontStyle = FontStyles.Normal;
+        }
+        else if (currentSceneTextUi != null) 
         {
             textComp.font = currentSceneTextUi.font;
             textComp.fontStyle = FontStyles.Normal; // Prevent inheriting bold
@@ -803,6 +847,36 @@ public class SceneControl : MonoBehaviour
         
         activeButtons.Add(textObj);
         SetLayerRecursively(textObj, uiLayerIndex);
+    }
+
+    private void CreateImageElement(string resourcePath)
+    {
+        Sprite sprite = Resources.Load<Sprite>(resourcePath);
+        if (sprite == null)
+        {
+            Debug.LogWarning($"SceneControl: Image not found at Resources/{resourcePath}");
+            return;
+        }
+
+        GameObject imgObj = new GameObject("Image_Display");
+        imgObj.transform.SetParent(buttonContainer, false);
+        
+        var imgComp = imgObj.AddComponent<UnityEngine.UI.Image>();
+        imgComp.sprite = sprite;
+        imgComp.preserveAspect = true;
+        
+        var rect = imgObj.GetComponent<RectTransform>();
+        rect.sizeDelta = new Vector2(400, 300); // Increased size
+        
+        var le = imgObj.AddComponent<UnityEngine.UI.LayoutElement>();
+        le.preferredWidth = 400f;
+        le.preferredHeight = 300f;
+        le.flexibleWidth = 0;
+        le.flexibleHeight = 0;
+        le.minHeight = 300f; // Ensure it reserves space
+        
+        activeButtons.Add(imgObj);
+        SetLayerRecursively(imgObj, uiLayerIndex);
     }
 
     private void CreateButton(string text, string id)
@@ -830,12 +904,14 @@ public class SceneControl : MonoBehaviour
         {
             ctrl.UpdateText(text, id); // Pass ID!
             ctrl.SetSelected(false);
+            if (robotoFont != null) ctrl.SetFont(robotoFont);
         }
         else
         {
             Debug.LogWarning($"SceneControl: SceneButtonControl script missing on {btn.name}, adding it.");
             ctrl = btn.AddComponent<SceneButtonControl>();
             ctrl.UpdateText(text, id);
+            if (robotoFont != null) ctrl.SetFont(robotoFont);
         }
 
         activeButtons.Add(btn);
@@ -859,7 +935,7 @@ public class SceneControl : MonoBehaviour
     {
         foreach (GameObject btn in activeButtons)
         {
-            Destroy(btn);
+            if (btn != null) Destroy(btn);
         }
         activeButtons.Clear();
     }
@@ -977,12 +1053,17 @@ public class SceneControl : MonoBehaviour
             case MenuStep.EnterServerIP:
                  if (currentInputField != null)
                  {
-                     itemID = currentInputField.text;
+                     string rawIP = currentInputField.text.Trim();
+                     // Store raw IP for later use
+                     itemID = rawIP;
                      PlayerPrefs.SetString("ServerIP", itemID);
                      PlayerPrefs.Save();
+
+                     // Construct full URL for connection
+                     string fullUrl = $"ws://{rawIP}:8888";
                      if (questReceiver != null)
                      {
-                         questReceiver.SetServerUrl(itemID);
+                         questReceiver.SetServerUrl(fullUrl);
                          questReceiver.Connect();
                      }
                  }

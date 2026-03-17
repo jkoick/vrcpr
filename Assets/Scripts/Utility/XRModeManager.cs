@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.XR.PXR; // Pico SDK
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class XRModeManager : MonoBehaviour
 {
@@ -33,6 +34,15 @@ public class XRModeManager : MonoBehaviour
     [Tooltip("If true, use PXR_Boundary.EnableSeeThroughManual.")]
     public bool usePicoPassthroughApi = true;
 
+    [Header("Lighting")]
+    [Tooltip("Directional Light to use in AR Mode ('Sun').")]
+    public Light arSunLight;
+
+    // Store original environment settings
+    private AmbientMode originalAmbientMode;
+    private Color originalAmbientColor;
+    private float originalAmbientIntensity;
+
     private void Awake()
     {
         if (_instance != null && _instance != this)
@@ -44,8 +54,13 @@ public class XRModeManager : MonoBehaviour
         
         if (mainCamera == null)
         {
-             mainCamera = Camera.main;
+            mainCamera = Camera.main;
         }
+
+        // Store RenderSettings early
+        originalAmbientMode = RenderSettings.ambientMode;
+        originalAmbientColor = RenderSettings.ambientLight;
+        originalAmbientIntensity = RenderSettings.ambientIntensity;
     }
 
     /// <summary>
@@ -100,15 +115,27 @@ public class XRModeManager : MonoBehaviour
         int envLayer = LayerMask.NameToLayer("Environment");
         if (envLayer != -1)
         {
-            // Remove Environment layer from the mask
             mainCamera.cullingMask = arMask & ~(1 << envLayer);
         }
         else
         {
             mainCamera.cullingMask = arMask;
         }
+
+        // 4. Handle Lighting Transitions
+        if (arSunLight != null) arSunLight.enabled = true;
+
+        // Strip environment (and its lights) via ScenarioManager
+        if (ScenarioManager.Instance != null)
+        {
+            ScenarioManager.Instance.SetEnvironmentActive(false);
+        }
+
+        // Neutral Ambient for AR
+        RenderSettings.ambientMode = AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.5f, 0.5f, 0.5f); // Soft Mid-Gray
         
-        Debug.Log("XRModeManager: AR Enabled. Mask applied (Environment hidden).");
+        Debug.Log("XRModeManager: AR Enabled. Mask applied (Environment hidden). AR Sun ACTIVE.");
     }
 
     private void EnableVR()
@@ -130,6 +157,20 @@ public class XRModeManager : MonoBehaviour
         // 3. Culling Mask -> Use explicit VR Mask
         mainCamera.cullingMask = vrMask;
 
-        Debug.Log("XRModeManager: VR Enabled. Mask applied.");
+        // 4. Restore Lighting
+        if (arSunLight != null) arSunLight.enabled = false;
+
+        // Restore environment (and its lights)
+        if (ScenarioManager.Instance != null)
+        {
+            ScenarioManager.Instance.SetEnvironmentActive(true);
+        }
+
+        // Restore original atmosphere
+        RenderSettings.ambientMode = originalAmbientMode;
+        RenderSettings.ambientLight = originalAmbientColor;
+        RenderSettings.ambientIntensity = originalAmbientIntensity;
+
+        Debug.Log("XRModeManager: VR Enabled. Mask applied. Environment and Original Lighting RESTORED.");
     }
 }

@@ -73,6 +73,14 @@ public class SceneButtonControl : MonoBehaviour
         SetSelected(false); // Reset state when recycled or created
     }
 
+    public void SetFont(TMP_FontAsset font)
+    {
+        if (textUi != null && font != null)
+        {
+            textUi.font = font;
+        }
+    }
+
     /// <summary>
     /// Triggers when you press the button of the specific scene name on the scene selection window
     /// </summary>

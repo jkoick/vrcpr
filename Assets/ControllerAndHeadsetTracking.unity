@@ -915,6 +915,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 55
   usePicoPassthroughApi: 1
+  arSunLight: {fileID: 0}
 --- !u!4 &1351113585
 Transform:
   m_ObjectHideFlags: 0

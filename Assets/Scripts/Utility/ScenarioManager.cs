@@ -201,6 +201,14 @@ public class ScenarioManager : MonoBehaviour
         }
     }
 
+    public void SetEnvironmentActive(bool active)
+    {
+        if (currentEnvironmentInstance != null)
+        {
+            currentEnvironmentInstance.SetActive(active);
+        }
+    }
+
     private void SetLayerRecursively(GameObject obj, int newLayer)
     {
         if (obj == null) return;
