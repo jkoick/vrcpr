@@ -532,7 +532,6 @@ public class SceneControl : MonoBehaviour
         selectedRoom = "";
         selectedPerson = "";
         selectedProcedure = "kpr";
-        itemID = "";
         
         if (TorsoAnchorManager.Instance != null)
         {

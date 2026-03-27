@@ -29,6 +29,14 @@ public class QuestScreenReceiver : MonoBehaviour
     private void Start()
     {
         mainThreadContext = SynchronizationContext.Current;
+
+        // Load persisted IP if available into the URL, but don't connect yet
+        string savedIP = PlayerPrefs.GetString("ServerIP", "");
+        if (!string.IsNullOrEmpty(savedIP))
+        {
+            signalingServerUrl = $"ws://{savedIP}:8888";
+        }
+
         if (targetDisplay != null) targetDisplay.color = new Color(0, 0, 0, targetDisplay.color.a); // Start with Black, preserve alpha
         
         StartCoroutine(WebRTC.Update());
@@ -65,12 +73,15 @@ public class QuestScreenReceiver : MonoBehaviour
 
         try
         {
+            Debug.Log($"QuestScreenReceiver: Attempting connection to Signaling Server: {signalingServerUrl}");
             Uri serverUri = new Uri(signalingServerUrl);
             using (var tcpClient = new System.Net.Sockets.TcpClient())
             {
                 var connectTask = tcpClient.ConnectAsync(serverUri.Host, serverUri.Port);
                 if (await Task.WhenAny(connectTask, Task.Delay(3000)) != connectTask)
                 {
+                    Debug.LogError($"QuestScreenReceiver: TCP Handshake failed (Timeout) to {serverUri.Host}:{serverUri.Port}");
+                    mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = new Color(Color.red.r, Color.red.g, Color.red.b, targetDisplay.color.a); }, null);
                     return;
                 }
             }
@@ -80,16 +91,18 @@ public class QuestScreenReceiver : MonoBehaviour
             
             if (await Task.WhenAny(wsConnectTask, timeoutTask) == timeoutTask)
             {
-                throw new TimeoutException("Connection timed out after 5 seconds. Check Firewall/IP.");
+                throw new TimeoutException($"WebSocket Connection timed out after 5 seconds to {signalingServerUrl}");
             }
             await wsConnectTask; // Propagate any connection errors
             
+            Debug.Log($"QuestScreenReceiver: WebSocket Connected successfully to {signalingServerUrl}");
             mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = new Color(Color.yellow.r, Color.yellow.g, Color.yellow.b, targetDisplay.color.a); }, null); // Yellow = WS Connected
             
             _ = ReceiveLoop();
         }
-        catch (Exception)
+        catch (Exception e)
         {
+            Debug.LogError($"QuestScreenReceiver: Connection failed to {signalingServerUrl}. Error: {e.Message}");
             mainThreadContext.Post(_ => { if(targetDisplay != null) targetDisplay.color = new Color(Color.red.r, Color.red.g, Color.red.b, targetDisplay.color.a); }, null); // Red = WS Failed
         }
     }
