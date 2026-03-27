@@ -102,6 +102,9 @@ public class CPRInteractable : MonoBehaviour
     // --- Shared Logic ---
     private void ProcessInteraction(string source)
     {
+        // If test session ended, ignore all interactions
+        if (CPRScenarioManager.Instance != null && CPRScenarioManager.Instance.IsSessionEnded) return;
+
         // For Shake: require holding for some time
         if (interactionType == InteractionType.ShoulderShake)
         {

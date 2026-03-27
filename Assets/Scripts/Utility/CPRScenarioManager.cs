@@ -95,6 +95,9 @@ public class CPRScenarioManager : MonoBehaviour
     [Tooltip("Minimum time (seconds) between state transitions to prevent accidental double-clicks.")]
     public float interactionCooldown = 2.0f;
     private float lastInteractionTime = 0f;
+    private bool showingReport = false; // Flag to allow results display in Test Mode
+    private bool sessionEnded = false;  // Locks all props after EndTestSession
+    public bool IsSessionEnded => sessionEnded;
 
     [Header("Compression Display")]
     public UnityEngine.UI.RawImage compressionDisplay;
@@ -284,10 +287,17 @@ public class CPRScenarioManager : MonoBehaviour
     // Called by MenuToggle on menu close to re-evaluate panel visibility correctly
     public void RestoreInstructionState()
     {
-        // Never show in test mode (compression display is shown instead)
-        if (isTestMode)
+        // Never show in test mode (unless we are showing the final report)
+        if (isTestMode && !showingReport)
         {
             SetInstructionPanelVisible(false);
+            return;
+        }
+
+        // If showing the report, always display the panel (bypass state checks)
+        if (showingReport)
+        {
+            SetInstructionPanelVisible(true);
             return;
         }
 
@@ -316,6 +326,8 @@ public class CPRScenarioManager : MonoBehaviour
         Debug.Log($"CPRScenarioManager: StartScenario Called. Type={scenarioType}");
         // BOTH modes now start from the beginning
         currentState = CPRState.ResponseCheck;
+        showingReport = false; // Reset report flag
+        sessionEnded = false;  // Allow interactions again
         
         // Reset UI (Default off, overridden below if Test Mode)
         SetCompressionDisplayState(false); 
@@ -463,6 +475,9 @@ public class CPRScenarioManager : MonoBehaviour
         SetInteractables(callForHelpProps, false);
         SetInteractables(aedCaseProps, false);
         SetInteractables(aedPadProps, false);
+
+        // SESSION ENDED: Lock everything regardless of mode
+        if (sessionEnded) return;
 
         // TEST MODE: Permissive State Machine (Everything Unlock)
         if (isTestMode)
@@ -735,6 +750,8 @@ public class CPRScenarioManager : MonoBehaviour
         HasShouted = false;
         aedOpened = false;
         padsPlaced = 0;
+        showingReport = false; // Reset report flag
+        sessionEnded = false;  // Allow interactions again
         
         SetCompressionDisplayState(false);
         UpdateInstruction(""); 
@@ -764,9 +781,9 @@ public class CPRScenarioManager : MonoBehaviour
 
     public void UpdateInstruction(string text)
     {
-        if (isTestMode)
+        if (isTestMode && !showingReport)
         {
-            // Test Mode: Hide Instructions (panel too)
+            // Test Mode: Hide Instructions (panel too) unless showing final report
             SetInstructionPanelVisible(false);
             return; 
         }
@@ -787,6 +804,8 @@ public class CPRScenarioManager : MonoBehaviour
         
         if (TestSessionLogger.Instance != null)
         {
+            showingReport = true; // IMPORTANT: Set this BEFORE generating/updating UI
+            sessionEnded = true;  // Lock all props
             string report = TestSessionLogger.Instance.GenerateReport();
             
             // Hide Display so report text is readable
@@ -800,6 +819,9 @@ public class CPRScenarioManager : MonoBehaviour
             }
             Debug.Log(report);
         }
+        
+        // Disable all interactable props immediately
+        UpdatePropInteractivity();
     }
 
     private string GetTrans(string key)

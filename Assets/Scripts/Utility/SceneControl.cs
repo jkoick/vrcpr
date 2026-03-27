@@ -775,7 +775,19 @@ public class SceneControl : MonoBehaviour
             if (selectedMode == "ar")
             {
                 CreateTextElement($"{GetTrans("label_type")}: {t_type}", 18, robotoFont);
-                CreateButton(GetTrans("btn_finish_test"), "finish_test");
+                // Only show the Finish Test button while the test session is still active
+                bool sessionEnded = CPRScenarioManager.Instance != null && CPRScenarioManager.Instance.IsSessionEnded;
+                if (!sessionEnded)
+                {
+                    CreateButton(GetTrans("btn_finish_test"), "finish_test");
+                }
+                else
+                {
+                    // Session already submitted — show a placeholder text so the menu isn't empty
+                    CreateTextElement(GetTrans("label_test_submitted") != "label_test_submitted"
+                        ? GetTrans("label_test_submitted")
+                        : "Test submitted.", 16, robotoFont);
+                }
             }
             else
             {
