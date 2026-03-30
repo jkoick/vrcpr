@@ -721,6 +721,7 @@ public void CompleteBreathingCheck()
         showingReport = false; // Reset report flag
         sessionEnded = false;  // Allow interactions again
         
+        scenarioType = "kpr"; // Reset to default mode
         UpdateAEDVisibility(false); // Ensure AED is hidden
         SetCompressionDisplayState(false);
         UpdateInstruction(""); 

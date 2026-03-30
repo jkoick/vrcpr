@@ -60,13 +60,49 @@ public class CPRInteractable : MonoBehaviour
         }
     }
 
+    private bool IsInteractorTooFar(object interactorObj)
+    {
+        if (interactorObj == null) return false;
+
+        // If it's a native Direct or Poke interactor, it's inherently close. Allow it.
+        if (interactorObj is UnityEngine.XR.Interaction.Toolkit.Interactors.XRDirectInteractor || 
+            interactorObj is UnityEngine.XR.Interaction.Toolkit.Interactors.XRPokeInteractor)
+        {
+            return false;
+        }
+
+        // For all other interactors (like Ray), verify physical distance to the colliders.
+        Transform interactorTransform = null;
+        if (interactorObj is MonoBehaviour mb) interactorTransform = mb.transform;
+        else if (interactorObj is UnityEngine.XR.Interaction.Toolkit.Interactors.IXRInteractor ixr) interactorTransform = ixr.transform;
+
+        if (interactorTransform == null || interactable == null || interactable.colliders == null || interactable.colliders.Count == 0)
+        {
+            return false; // Can't calculate, allow by default
+        }
+
+        float minDistance = float.MaxValue;
+        foreach (var col in interactable.colliders)
+        {
+            if (col == null) continue;
+            // ClosestPoint gives us the exact distance to the surface, ignoring internal prefab origin offsets.
+            Vector3 closestPoint = col.ClosestPoint(interactorTransform.position);
+            float dist = Vector3.Distance(interactorTransform.position, closestPoint);
+            if (dist < minDistance) minDistance = dist;
+        }
+
+        // If the controller is more than 20cm away from the object's surface, 
+        // treat it as a distant Ray proxy and block the execution.
+        return minDistance > 0.20f;
+    }
+
     // --- Hover Handlers (Triggered by Touch) ---
     private void OnHoverEntered(HoverEnterEventArgs args)
     {
         if (!interactOnHover) return; // Ignore if option disabled
 
-        // Ignore Ray Interactors (only allow Direct/Poke/Grab)
-        if (args.interactorObject is UnityEngine.XR.Interaction.Toolkit.Interactors.XRRayInteractor) return;
+        // Block Ray Interactors if they are pointed from a distance
+        if (IsInteractorTooFar(args.interactorObject)) return;
         
         // Reuse logic (pass null args or refactor logic to SharedInteraction)
         ProcessInteraction("Hover");
@@ -76,8 +112,8 @@ public class CPRInteractable : MonoBehaviour
     {
         if (!interactOnHover) return;
         
-        // Ignore Ray Interactors
-        if (args.interactorObject is UnityEngine.XR.Interaction.Toolkit.Interactors.XRRayInteractor) return;
+        // Ignore Ray Interactors if they are distant
+        if (IsInteractorTooFar(args.interactorObject)) return;
         
         if (interactionType == InteractionType.ShoulderShake)
         {
@@ -88,11 +124,15 @@ public class CPRInteractable : MonoBehaviour
     // --- Select Handlers (Triggered by Grab) ---
     private void OnSelectEntered(SelectEnterEventArgs args)
     {
+        if (IsInteractorTooFar(args.interactorObject)) return;
+
         ProcessInteraction("Select");
     }
 
     private void OnSelectExited(SelectExitEventArgs args)
     {
+         if (IsInteractorTooFar(args.interactorObject)) return;
+
          if (interactionType == InteractionType.ShoulderShake)
          {
              CancelShake();

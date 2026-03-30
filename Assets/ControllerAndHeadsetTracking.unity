@@ -2896,7 +2896,7 @@ MonoBehaviour:
   m_AimTargetObject: {fileID: 3035926271561446065}
   m_RaycastMask:
     serializedVersion: 2
-    m_Bits: 2147483681
+    m_Bits: 33
   m_RaycastTriggerInteraction: 1
   m_RaycastSnapVolumeInteraction: 1
   m_TargetNumCurveSegments: 1
