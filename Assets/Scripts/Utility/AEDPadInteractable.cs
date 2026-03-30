@@ -9,6 +9,9 @@ public class AEDPadInteractable : MonoBehaviour
     
     [Tooltip("The object that appears on the chest once placed (usually disabled initially)")]
     public GameObject placedPadVisual;
+
+    [Tooltip("The placeholder outline shown in training mode to guide the user where to place this pad (hidden on placement)")]
+    public GameObject placeholderVisual;
     
     [Tooltip("Distance in meters to trigger placement")]
     public float placementDistance = 0.15f; 
@@ -47,8 +50,11 @@ public class AEDPadInteractable : MonoBehaviour
 
     private void Update()
     {
-        // Only allow placement if we are in AED state
-        if (CPRScenarioManager.Instance == null || CPRScenarioManager.Instance.CurrentState != CPRScenarioManager.CPRState.AED)
+        if (CPRScenarioManager.Instance == null) return;
+
+        // Allow placement when in AED state (training mode) OR always in test mode
+        bool inTestMode = CPRScenarioManager.Instance.isTestMode;
+        if (!inTestMode && CPRScenarioManager.Instance.CurrentState != CPRScenarioManager.CPRState.AED)
             return;
 
         // Optionally require grab to place, or just hold near
@@ -62,22 +68,33 @@ public class AEDPadInteractable : MonoBehaviour
         }
     }
 
-    private void PlacePad()
+private void PlacePad()
     {
         Debug.Log("AED Pad Placed!");
         
-        // Enable the visual on the chest
+        // Hide the placeholder visualiser
+        if (placeholderVisual != null)
+        {
+            placeholderVisual.SetActive(false);
+        }
+        
+        // Enable the static visual on the chest
         if (placedPadVisual != null)
         {
             placedPadVisual.SetActive(true);
         }
 
+        // Notify Device Controller to permanentely hide this placeholder
+        AEDDeviceController controller = GetComponentInParent<AEDDeviceController>();
+        if (controller != null)
+        {
+            controller.NotifyPadPlaced(placeholderVisual);
+        }
+
         // Notify Manager
-        // For simplicity, we might just assume 1 pad is enough for demo, or count them.
-        // Let's call a method on Manager. We need to add it!
         CPRScenarioManager.Instance.RegisterPadPlacement();
 
-        // Destroy this interactable object (the one in hand)
+        // Destroy the movable pad (the one being held)
         Destroy(gameObject);
     }
 }

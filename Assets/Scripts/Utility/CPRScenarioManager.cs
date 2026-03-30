@@ -412,52 +412,36 @@ public class CPRScenarioManager : MonoBehaviour
     // ...
 
     // Step 5 -> Step 6 (Branching Point)
-    public void CompleteCallForHelp()
+public void CompleteCallForHelp()
     {
-        if (currentState != CPRState.CallForHelp) return;
-        if (!CanInteract()) return; // Debounce
+        // Test mode: log immediately regardless of current state
+        if (isTestMode)
+        {
+            if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("CallHelp");
+            if (currentState != CPRState.CallForHelp) return;
+        }
+        else if (currentState != CPRState.CallForHelp) return;
+        if (!CanInteract()) return;
 
         // BRANCHING LOGIC
         if (scenarioType == "aed")
         {
-            // Flow: Call -> AED -> Compressions
             currentState = CPRState.AED;
-            aedOpened = false; // Reset
-            
-            if (isTestMode) 
-            {
-                if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("CallHelp");
-            }
-            
+            aedOpened = false;
             UpdateInstruction(GetTrans("instr_step6_aed_open"));
-            UpdatePropInteractivity(); 
+            UpdatePropInteractivity();
             UpdateVisualGuides();
-            
-            // TRIGGER VICTIM EVENT (Call Complete -> Move to AED)
             if(activeVictim != null) activeVictim.OnCallForHelpComplete?.Invoke();
-            
             Debug.Log("Call For Help Complete -> AED Mode (Go to AED)");
         }
         else
         {
-            // Flow: Call -> Compressions (Skip AED)
             currentState = CPRState.Compressions;
-            // UpdateInstruction(GetTrans("instr_step6_cpr_start")); // Replaced by Display
-            
-            // Enable Display for CPR
             SetCompressionDisplayState(true);
-            if (compressionReceiver != null)
-            {
-                compressionReceiver.Connect();
-            }
-
+            if (compressionReceiver != null) compressionReceiver.Connect();
             UpdatePropInteractivity();
             UpdateVisualGuides();
-            // Trigger compressions event if needed
-            
-            // TRIGGER VICTIM EVENT (Call Complete -> Move to Compressions)
             if(activeVictim != null) activeVictim.OnCallForHelpComplete?.Invoke();
-            
             Debug.Log("Call For Help Complete -> CPR Mode (Skip AED, Display Active)");
         }
     }
@@ -529,133 +513,117 @@ public class CPRScenarioManager : MonoBehaviour
     // private bool hasShaken = false; // Removed unused warning
     public bool HasShouted { get; private set; } = false;
 
-    public void RegisterShout()
+public void RegisterShout()
     {
+        // Test mode: log shout regardless of current state (assessment is unordered)
+        if (isTestMode)
+        {
+            if (!HasShouted)
+            {
+                HasShouted = true;
+                if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("Shout");
+            }
+            if (currentState != CPRState.ResponseCheck) return;
+            if (!CanInteract()) return;
+            UpdateInstruction(GetTrans("instr_step1_shake"));
+            UpdatePropInteractivity();
+            UpdateVisualGuides();
+            PlayStepCompleteSound();
+            return;
+        }
         if (currentState != CPRState.ResponseCheck) return;
-        if (HasShouted) return; // Already Done
-        // Note: Shout is usually audio/distance based, maybe strict debounce isn't needed? 
-        // But preventing instant Shake unlock is good.
-        if (!CanInteract()) return; 
-        
+        if (HasShouted) return;
+        if (!CanInteract()) return;
         HasShouted = true;
         Debug.Log("Shout Detected! Unlocking Shoulders...");
-        
-        if (isTestMode) 
-        {
-            if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("Shout");
-        }
-        
+        if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("Shout");
         UpdateInstruction(GetTrans("instr_step1_shake"));
-        UpdatePropInteractivity(); // This unlocks the shoulders
-        UpdateVisualGuides(); // Update guides if any (e.g. maybe separate shout/shake guides?)
+        UpdatePropInteractivity();
+        UpdateVisualGuides();
         PlayStepCompleteSound();
     }
 
     // Called by Shake interaction (which is unlocked by RegisterShout)
-    public void CompleteResponseCheck()
+public void CompleteResponseCheck()
     {
-        if (currentState != CPRState.ResponseCheck) return;
-        if (!CanInteract()) return; // Debounce
-        
-        // Since shoulders are locked, we can assume if this is called, Shake is valid.
-        // hasShaken = true;
-        Debug.Log("Shake Detected!");
-
-        if (isTestMode) 
+        // Test mode: log regardless of state
+        if (isTestMode)
         {
             if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("Shake");
+            if (currentState != CPRState.ResponseCheck) return;
         }
-        
-        // Move to next step
+        else if (currentState != CPRState.ResponseCheck) return;
+        if (!CanInteract()) return;
+
+        Debug.Log("Shake Detected!");
         currentState = CPRState.Breathing_Unbutton;
         UpdateInstruction(GetTrans("instr_step2_unbutton"));
-        currentState = CPRState.Breathing_Unbutton;
-        UpdateInstruction(GetTrans("instr_step2_unbutton"));
-        
-        // TRIGGER VICTIM EVENT
         if(activeVictim != null) activeVictim.OnResponseCheckComplete?.Invoke();
-        
-        UpdatePropInteractivity(); // Locks shoulders again
+        UpdatePropInteractivity();
         UpdateVisualGuides();
         PlayStepCompleteSound();
         Debug.Log("Response Check Complete -> Breathing (Unbutton)");
     }
 
     // Step 2 -> Step 3 (Tilt Head)
-    public void CompleteUnbuttoning()
+public void CompleteUnbuttoning()
     {
-        if (currentState != CPRState.Breathing_Unbutton) return;
-        if (!CanInteract()) return; // Debounce
-
-        currentState = CPRState.Breathing_HeadTilt;
-        
-        if (isTestMode) 
+        // Test mode: log regardless of state
+        if (isTestMode)
         {
             if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("Unbutton");
+            if (currentState != CPRState.Breathing_Unbutton) return;
         }
-        
-        UpdateInstruction(GetTrans("instr_step3_tilt"));
+        else if (currentState != CPRState.Breathing_Unbutton) return;
+        if (!CanInteract()) return;
+
         currentState = CPRState.Breathing_HeadTilt;
         UpdateInstruction(GetTrans("instr_step3_tilt"));
         UpdateVisualGuides();
-        
-        // TRIGGER VICTIM EVENT
         if(activeVictim != null) activeVictim.OnShirtUnbuttoned?.Invoke();
         PlayStepCompleteSound();
-        
         Debug.Log("Unbutton Complete -> Breathing (Head Tilt)");
     }
 
     // Step 3 -> Step 4 (Check Breathing)
-    public void CompleteHeadTilt()
+public void CompleteHeadTilt()
     {
-        if (currentState != CPRState.Breathing_HeadTilt) return;
-        if (!CanInteract()) return; // Debounce
-
-        currentState = CPRState.Breathing_Check;
-        
-        if (isTestMode) 
+        // Test mode: log regardless of state
+        if (isTestMode)
         {
             if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("HeadTilt");
+            if (currentState != CPRState.Breathing_HeadTilt) return;
         }
-        
-        UpdateInstruction(GetTrans("instr_step4_check"));
+        else if (currentState != CPRState.Breathing_HeadTilt) return;
+        if (!CanInteract()) return;
+
         currentState = CPRState.Breathing_Check;
         UpdateInstruction(GetTrans("instr_step4_check"));
         UpdateVisualGuides();
-        
-        // TRIGGER VICTIM EVENT
         if(activeVictim != null) activeVictim.OnHeadTilted?.Invoke();
         PlayStepCompleteSound();
-        
         Debug.Log("Head Tilt Complete -> Breathing (Check)");
     }
 
     // Step 4 -> Step 5 (Call Ambulance)
-    public void CompleteBreathingCheck()
+public void CompleteBreathingCheck()
     {
-        if (currentState != CPRState.Breathing_Check) return;
-        if (!CanInteract()) return; // Debounce
-
-        currentState = CPRState.CallForHelp;
-        
-        if (isTestMode) 
+        // Test mode: log regardless of state
+        if (isTestMode)
         {
             if (TestSessionLogger.Instance != null) TestSessionLogger.Instance.LogAction("CheckBreathing");
+            if (currentState != CPRState.Breathing_Check) return;
         }
-        
-        UpdateInstruction(GetTrans("instr_step5_call"));
+        else if (currentState != CPRState.Breathing_Check) return;
+        if (!CanInteract()) return;
+
         currentState = CPRState.CallForHelp;
         UpdateInstruction(GetTrans("instr_step5_call"));
-        
-        // TRIGGER VICTIM EVENT
         if(activeVictim != null) activeVictim.OnBreathingCheckComplete?.Invoke();
-        
         UpdatePropInteractivity();
         UpdateVisualGuides();
         PlayStepCompleteSound();
         Debug.Log("Breathing Check Complete -> Call For Help");
-
     }
 
     // Step 5 -> Step 6 (Compressions/AED)
@@ -753,6 +721,7 @@ public class CPRScenarioManager : MonoBehaviour
         showingReport = false; // Reset report flag
         sessionEnded = false;  // Allow interactions again
         
+        UpdateAEDVisibility(false); // Ensure AED is hidden
         SetCompressionDisplayState(false);
         UpdateInstruction(""); 
         

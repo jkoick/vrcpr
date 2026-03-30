@@ -166,8 +166,11 @@ public class CPRInteractable : MonoBehaviour
     {
         if (interactionType == InteractionType.BreathingCheck)
         {
-            // Only check if we are in the correct scenario state
-            if (CPRScenarioManager.Instance && CPRScenarioManager.Instance.CurrentState == CPRScenarioManager.CPRState.Breathing_Check)
+            if (CPRScenarioManager.Instance == null) return;
+            // Allow proximity check in the correct state (training) OR always in test mode
+            bool canCheck = CPRScenarioManager.Instance.isTestMode ||
+                            CPRScenarioManager.Instance.CurrentState == CPRScenarioManager.CPRState.Breathing_Check;
+            if (canCheck)
             {
                 CheckHeadsetProximity();
             }
