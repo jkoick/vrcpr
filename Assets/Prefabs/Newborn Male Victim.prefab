@@ -614,6 +614,8 @@ GameObject:
   - component: {fileID: 8499670721778073726}
   - component: {fileID: 1187158874856631882}
   - component: {fileID: 1712762485110777142}
+  - component: {fileID: 1239443995690849525}
+  - component: {fileID: 6661278807629306646}
   m_Layer: 0
   m_Name: Newborn Male Victim
   m_TagString: Untagged
@@ -807,6 +809,30 @@ MonoBehaviour:
   sensitivity: 0.03
   sampleWindow: 64
   showDebugOnUI: 1
+--- !u!225 &1239443995690849525
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1159690163177550165}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &6661278807629306646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1159690163177550165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac982455d369046588f758355a52501f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2549556987195422315
 GameObject:
   m_ObjectHideFlags: 0
@@ -4330,6 +4356,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 5219329199615217763, guid: 7229f5e08f2e74b7991384b23da3f8ee,
+        type: 3}
+      propertyPath: m_UseGravity
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5219329199615217763, guid: 7229f5e08f2e74b7991384b23da3f8ee,
+        type: 3}
+      propertyPath: m_IsKinematic
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7788548406891255429, guid: 7229f5e08f2e74b7991384b23da3f8ee,
         type: 3}

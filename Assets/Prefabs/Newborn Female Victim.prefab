@@ -1699,6 +1699,8 @@ GameObject:
   - component: {fileID: 3360437726666201046}
   - component: {fileID: 4233531633665729486}
   - component: {fileID: 683835880784147394}
+  - component: {fileID: 8522424726672509480}
+  - component: {fileID: 6334175876581469079}
   m_Layer: 0
   m_Name: WorldTextCanvas (1)
   m_TagString: Untagged
@@ -1809,6 +1811,30 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RaycastTriggerInteraction: 1
+--- !u!225 &8522424726672509480
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6645872984626820654}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &6334175876581469079
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6645872984626820654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac982455d369046588f758355a52501f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &6727367913919863757
 GameObject:
   m_ObjectHideFlags: 0
@@ -3539,6 +3565,21 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 5219329199615217763, guid: 7229f5e08f2e74b7991384b23da3f8ee,
+        type: 3}
+      propertyPath: m_UseGravity
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5219329199615217763, guid: 7229f5e08f2e74b7991384b23da3f8ee,
+        type: 3}
+      propertyPath: m_IsKinematic
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5219329199615217763, guid: 7229f5e08f2e74b7991384b23da3f8ee,
+        type: 3}
+      propertyPath: m_ImplicitTensor
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
